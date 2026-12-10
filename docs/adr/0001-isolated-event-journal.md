@@ -26,4 +26,12 @@ The journal keeps the implementation within the existing standard-library and se
 
 Synchronous disk writes add overhead; total journal storage is not bounded. Reads poll at 10 ms. Hard termination of the parent can leave a temporary file. Measure these costs and revisit the transport before production or high-volume use. The file is not a security boundary against an application deliberately writing to it.
 
+The [initial independent-server benchmark](../benchmarks/README.md) records
+startup/HTTP distributions and a sustained Windows run. That run added about
+27.44 MiB of journal data in one minute, confirming the need for a bounded
+storage policy before long-session recommendations. Its noisy timings do not
+isolate a polling bottleneck or justify changing the interval. This evidence
+does not change the current protocol; a future cap or rotation must preserve
+sequence and completeness checks without silently truncating active records.
+
 Unit tests cover every byte split, truncated streams, invalid order/counts and record bounds. Integration checks cover raw logs, spoofing, immediate normal exits, abrupt exit, corruption and cleanup. Windows is verified locally; cross-platform runtime validation belongs to CI.

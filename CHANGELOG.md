@@ -6,6 +6,8 @@ Changes follow Semantic Versioning. No release has been published.
 
 ### Added
 
+- Reproducible AxiomCAD server overhead benchmark with paired Node-only controls, startup and request distributions, a sustained load run, journal-growth accounting and a cross-platform correctness smoke profile. The initial Windows report documents noisy timings and linear journal growth without making general performance claims.
+
 - A pinned AxiomCAD dev-server fixture validates its unchanged direct HTTP handler with an explicitly added hot-hook integration: real header reload, three CURRENT responses and one deterministically scheduled old IN FLIGHT response, with Node-only controls and preserved MIT provenance.
 - Rust CLI with `demo` and `run --probe`, backed by an embedded Node hot-hook adapter.
 - Per-request `STALE`, `CURRENT`, `IN FLIGHT` and `UNKNOWN` evidence using script identity and module revisions.
