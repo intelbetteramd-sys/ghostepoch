@@ -13,6 +13,7 @@ Changes follow Semantic Versioning. No release has been published.
 - Contribution guidelines, architecture decisions, issue templates and cross-platform CI configuration.
 - Enforced code, commit, PR-title and branch conventions, with Biome for JavaScript and policy regression tests.
 - Working branches require their GitHub Issue number, with a specific exception for Dependabot-authored branches.
+- A pinned external tracking-pixel-server fixture verifies real HMR through H3 and an explicit UNKNOWN outcome instead of a false comparable result, with Node-only controls and audited dependency adaptations.
 
 ### Fixed
 

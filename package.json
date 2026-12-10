@@ -6,8 +6,8 @@
     "node": ">=24.11.1 <25"
   },
   "scripts": {
-    "check": "biome check biome.json package.json adapter example scripts",
-    "format": "biome format --write biome.json package.json adapter example scripts",
+    "check": "biome check biome.json package.json adapter example fixtures scripts",
+    "format": "biome format --write biome.json package.json adapter example fixtures scripts",
     "check:conventions": "node scripts/check-conventions.mjs",
     "test:conventions": "node --test scripts/check-conventions.test.mjs"
   },

@@ -3,9 +3,9 @@ name: Dependency audit
 on:
   push:
     branches: [main]
-    paths: [Cargo.lock, package-lock.json, example/package-lock.json, .github/workflows/security.yml]
+    paths: [Cargo.lock, '**/package-lock.json', .github/workflows/security.yml]
   pull_request:
-    paths: [Cargo.lock, package-lock.json, example/package-lock.json, .github/workflows/security.yml]
+    paths: [Cargo.lock, '**/package-lock.json', .github/workflows/security.yml]
   schedule:
     - cron: '17 6 * * 1'
   workflow_dispatch:
@@ -38,3 +38,7 @@ jobs:
         run: npm audit --audit-level=low
       - name: Audit development tooling
         run: npm audit --audit-level=low
+      - name: Audit external H3 fixture dependencies
+        run: |
+          npm audit --prefix fixtures/tracking-pixel-server/hot-hook-0.4.0 --audit-level=low
+          npm audit --prefix fixtures/tracking-pixel-server/hot-hook-1.1.0 --audit-level=low

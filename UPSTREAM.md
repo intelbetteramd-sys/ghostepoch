@@ -36,3 +36,9 @@ updated Hello, edited! Hello, world!
 ```
 
 The line number is the source-mapped call to `response.end()`. It is not the site where the reference was retained. These are controlled reproductions. The original router contained no such deliberate cache. The standalone ts-node loader emitted a deprecation warning for the fs.Stats constructor on this Node release.
+
+## Independent application: H3 tracking-pixel-server
+
+The [pinned external fixture](fixtures/tracking-pixel-server/README.md) uses an existing application, rather than a handler deliberately made stale for this project. A loopback client observes a real hot reload of its HTTP response header and independently checks the unchanged image body. The Node-only control exits 0; Ghostepoch exits 3 with `UNKNOWN ... no direct hot-hook writer` because H3 sends the response outside the directly observed module.
+
+Windows checks passed with hot-hook 0.4.0 and 1.1.0, both with the upstream dependency versions and with the audited dependency adaptation committed as the fixture. The committed tests and CI use the audited versions. This verifies a limitation and the absence of a false comparable result; an independent application with a supported direct writer is still needed for positive external validation.

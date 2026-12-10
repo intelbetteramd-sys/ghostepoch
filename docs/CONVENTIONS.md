@@ -7,6 +7,7 @@
 - JavaScript uses ESM, two spaces, single quotes, no unnecessary semicolons and a 100-column formatter width. Biome is the formatter and linter; use camelCase for functions/variables and PascalCase for classes. Module filenames use kebab-case. PowerShell scripts follow Verb-Noun.ps1 naming.
 - Use UTF-8, LF line endings and a final newline, as configured in .editorconfig and .gitattributes. Do not mix unrelated refactors with a bug fix.
 - Never run the demo driver in the original example directory: it edits source. Rebuild Rust after adapter changes because the adapter is embedded.
+- Vendored upstream fixture sources retain their original formatting and license; integrity hashes prevent accidental edits. Format and lint our fixture drivers and manifests normally.
 
 ```sh
 cargo fmt --all

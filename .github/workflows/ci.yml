@@ -42,7 +42,10 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-          cache-dependency-path: example/package-lock.json
+          cache-dependency-path: |
+            example/package-lock.json
+            fixtures/tracking-pixel-server/hot-hook-0.4.0/package-lock.json
+            fixtures/tracking-pixel-server/hot-hook-1.1.0/package-lock.json
       - name: Toolchain and versions
         run: |
           rustup show
@@ -66,6 +69,7 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then bin="$bin.exe"; fi
           node scripts/repro-stdout.mjs "$bin"
           node scripts/test-transport.mjs "$bin"
+          node scripts/test-external-h3.mjs "$bin"
           "$bin" demo
           node example/repro.mjs
       - name: Windows clean-install and Unicode-path check

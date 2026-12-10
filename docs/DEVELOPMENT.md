@@ -10,7 +10,7 @@ Protected branches are [available for public repositories on GitHub Free](https:
 
 ## CI scope and cost
 
-The CI matrix builds and tests Linux, Windows and macOS with current Node 24, plus Linux with the minimum Node 24.11.1. Formatting and Clippy run once. Every matrix entry runs unit tests, transport regressions, the real HMR demo and the independent Node-only control. Windows additionally checks a clean install in a path containing spaces and Cyrillic characters.
+The CI matrix builds and tests Linux, Windows and macOS with current Node 24, plus Linux with the minimum Node 24.11.1. Formatting and Clippy run once. Every matrix entry runs unit tests, transport regressions, the real HMR demo and the independent Node-only control, plus an [external H3 application fixture](../fixtures/tracking-pixel-server/README.md) that must remain explicit about unsupported writers. Windows additionally checks a clean install in a path containing spaces and Cyrillic characters.
 
 Dependency audits run for lockfile changes and weekly using RustSec and npm audit. Dependabot groups weekly updates. hot-hook stays pinned to 1.1.0 because it is the reproduction target; changing it requires revalidating the controls. Vulnerability alerts remain relevant even for intentionally pinned dependencies.
 
