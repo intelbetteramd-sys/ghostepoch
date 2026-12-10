@@ -15,7 +15,8 @@ Ghostepoch is **Experimental / Early Development**. These are milestones and acc
 
 ## Pre-release: make runs dependable
 
-- [ ] Measure startup, request overhead and journal growth on a real application.
+- [x] Record an initial startup/HTTP/journal-growth benchmark on an independent project's actual dev server, with paired controls, raw samples and a sustained run.
+- [ ] Bound journal storage for long sessions while preserving complete observation evidence.
 - [ ] Harden interruption, shutdown and temporary-file recovery without changing evidence semantics.
 - [ ] Document compatibility and unsupported response styles with reproducible fixtures.
 - [ ] Prepare reproducible release archives, checksums and third-party notices. Publishing needs an explicit release decision.

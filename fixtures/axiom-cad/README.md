@@ -1,5 +1,8 @@
 # Independent direct-writer integration: AxiomCAD
 
+For reproducible startup, request and journal-growth measurements of this
+component, see the [overhead benchmark](../../docs/benchmarks/README.md).
+
 This fixture exercises the actual development HTTP server from
 [wieslawsoltes/AxiomCAD at 817b75edfd330cb4346d941528928b7ef0c46eef](https://github.com/wieslawsoltes/AxiomCAD/tree/817b75edfd330cb4346d941528928b7ef0c46eef).
 Its asynchronous file handler directly calls `res.end(bytes)` at `serve.mjs:30`.

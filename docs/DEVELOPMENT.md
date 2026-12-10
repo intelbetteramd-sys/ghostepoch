@@ -10,6 +10,11 @@ Protected branches are [available for public repositories on GitHub Free](https:
 
 ## CI scope and cost
 
+Every matrix entry runs the [overhead benchmark's smoke profile](benchmarks/README.md)
+to verify HTTP/HMR correctness, complete event counts and cleanup. Full load
+measurements run manually with recorded hardware and methodology; CI enforces
+no performance thresholds and publishes no benchmark artifacts.
+
 The [AxiomCAD direct-writer integration](../fixtures/axiom-cad/README.md) also
 runs in every matrix entry, with Node-only and observed controls. It asserts a
 real header reload, three CURRENT responses, an explicitly scheduled old

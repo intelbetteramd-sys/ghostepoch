@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
-  readFileSync,
   realpathSync,
   rmSync,
   writeFileSync
@@ -14,9 +12,15 @@ import {
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  fixture,
+  installDependencies,
+  prepareServer,
+  upstreamRevision,
+  verifyUpstream
+} from '../fixtures/axiom-cad/setup.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const fixture = join(root, 'fixtures/axiom-cad')
 const bin = resolve(
   process.argv[2] ??
     join(root, 'target/release', process.platform === 'win32' ? 'ghostepoch.exe' : 'ghostepoch')
@@ -24,20 +28,8 @@ const bin = resolve(
 console.log(
   `AxiomCAD integration / ${process.platform} ${process.arch} / Node ${process.versions.node}`
 )
-console.log('Upstream 817b75edfd330cb4346d941528928b7ef0c46eef / hot-hook 1.1.0')
-for (const [file, hash] of Object.entries({
-  'serve.mjs': '45924220def768afc9e73be6dc0356fa02138ab0a374eb2a0677556c6155218b',
-  'index.html': '289213cff05b67995a56a56557bbe33ca05efb8256c5a413c2a045f5515a74aa',
-  LICENSE: '4bda6b852000c8561f953baa19785337d6114f51d7d17ffab669ab1b90d4e932'
-})) {
-  assert.equal(
-    createHash('sha256')
-      .update(readFileSync(join(fixture, 'upstream', file)))
-      .digest('hex'),
-    hash,
-    `Upstream fixture changed: ${file}`
-  )
-}
+console.log(`Upstream ${upstreamRevision} / hot-hook 1.1.0`)
+verifyUpstream()
 const scratch = realpathSync.native(mkdtempSync(join(tmpdir(), 'ghostepoch external Axiom-')))
 const journals = join(scratch, 'events')
 mkdirSync(journals)
@@ -52,43 +44,12 @@ const env = {
   PORT: '8080'
 }
 try {
-  for (const file of ['package.json', 'package-lock.json']) {
-    copyFileSync(join(fixture, file), join(scratch, file))
-  }
-  const flags = ['ci', '--ignore-scripts', '--no-audit', '--no-fund']
-  const npm = process.env.npm_execpath
-    ? [process.execPath, [process.env.npm_execpath, ...flags]]
-    : process.platform === 'win32'
-      ? ['cmd.exe', ['/D', '/C', 'npm.cmd', ...flags]]
-      : ['npm', flags]
-  const install = spawnSync(npm[0], npm[1], {
-    cwd: scratch,
-    env,
-    encoding: 'utf8',
-    windowsHide: true,
-    timeout: 120000
-  })
-  if (install.error) throw install.error
-  assert.equal(install.status, 0, `Axiom fixture npm ci failed: ${install.stderr}`)
+  installDependencies(scratch, env)
   for (const observed of [false, true]) {
     const mode = observed ? 'observed' : 'node-only'
     const work = join(scratch, mode)
-    mkdirSync(work)
-    for (const file of ['package.json', 'driver.mjs']) {
-      copyFileSync(join(fixture, file), join(work, file))
-    }
-    copyFileSync(join(fixture, 'upstream/LICENSE'), join(work, 'LICENSE'))
-    const original = readFileSync(join(fixture, 'upstream/serve.mjs'), 'utf8')
-    const listen = original.split('\n').filter((line) => line.startsWith('server.listen('))
-    const signals = original.split('\n').filter((line) => line.startsWith('for (const signal of '))
-    assert.equal(listen.length, 1)
-    assert.equal(signals.length, 1)
-    // Keep every byte of the request handler; only delegate process/socket
-    // ownership to the dev driver so hot replacement does not rebind the port.
-    const adapted = original.replace(listen[0], 'export { server };').replace(signals[0], '')
-    assert.equal(adapted.split('server.on(')[0], original.split('server.on(')[0])
-    writeFileSync(join(work, 'serve.mjs'), adapted)
-    copyFileSync(join(fixture, 'upstream/index.html'), join(work, 'index.html'))
+    prepareServer(work)
+    copyFileSync(join(fixture, 'driver.mjs'), join(work, 'driver.mjs'))
     writeFileSync(join(work, 'large.html'), Buffer.alloc(1024 * 1024, 65))
     const result = spawnSync(
       observed ? bin : process.execPath,
