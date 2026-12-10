@@ -100,6 +100,7 @@ cargo test --locked
 cargo build --locked --release
 node scripts/repro-stdout.mjs target/release/ghostepoch
 node scripts/test-transport.mjs target/release/ghostepoch
+node scripts/test-external-h3.mjs target/release/ghostepoch
 ./target/release/ghostepoch demo
 ```
 
@@ -126,7 +127,7 @@ These are complementary techniques. Ghostepoch does not identify every retained 
 | Adapter | hot-hook 1.1.0, ESM, Node HTTP/1 |
 | Local verification | Windows x64, Node 24.22.3, native Rust build; earlier prototype tested on Linux x64 |
 | Verified CI | Linux x64, Windows x64 (MSVC), macOS arm64 with Node 24.22.3; Linux also with Node 24.11.1 ([run](https://github.com/intelbetteramd-sys/ghostepoch/actions/runs/48530224835)) |
-| TypeScript | [Controlled upstream example](UPSTREAM.md); no general framework compatibility claim |
+| TypeScript | [Controlled upstream example](UPSTREAM.md); [external H3 application](fixtures/tracking-pixel-server/README.md) correctly reports UNKNOWN; no general framework compatibility claim |
 
 Workers, Express/Fastify response helpers, HTTP/2 and other runtimes remain unverified. Read the limitations above before interpreting a finding.
 

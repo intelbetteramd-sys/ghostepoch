@@ -35,4 +35,6 @@ Both cases use the same path with a space, application and disposal callback. On
 
 ## Change policy
 
+The [external H3 fixture](../fixtures/tracking-pixel-server/README.md) is a negative compatibility control: its HTTP client proves a real header reload, while the H3 response helper yields `UNKNOWN` and CLI 3. It preserves the upstream source revision and license, documents every dependency/runtime adaptation and checks both hot-hook versions with Node-only controls. It does not broaden the direct-writer adapter's support claim.
+
 Preserve uncertainty when adding support. A new adapter or response style requires a minimal reproduction, a false-positive counterexample and explicit failure behavior. Record consequential architectural changes as ADRs before broadening compatibility claims.

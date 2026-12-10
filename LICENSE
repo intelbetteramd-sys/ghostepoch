@@ -6,4 +6,5 @@ Ghostepoch's original code is dual-licensed under either:
 at your option. SPDX license expression: MIT OR Apache-2.0.
 
 Third-party components retain their own licenses and copyright notices.
-See THIRD-PARTY.txt and example/LICENSE.hot-hook.md.
+See THIRD-PARTY.txt, example/LICENSE.hot-hook.md, and
+fixtures/tracking-pixel-server/upstream/LICENSE.

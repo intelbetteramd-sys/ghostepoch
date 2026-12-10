@@ -26,6 +26,7 @@ cargo test --locked
 cargo build --locked --release
 node scripts/repro-stdout.mjs target/release/ghostepoch
 node scripts/test-transport.mjs target/release/ghostepoch
+node scripts/test-external-h3.mjs target/release/ghostepoch
 ./target/release/ghostepoch demo
 ```
 

@@ -1,5 +1,8 @@
 THIRD-PARTY NOTICES
 
+The tracking-pixel-server source fixture retains its upstream MIT license in
+fixtures/tracking-pixel-server/upstream/LICENSE. Copyright (c) 2025 David Myers.
+
 Rust dependency licenses for the committed Cargo.lock. Where an OR choice is available, the MIT option is reproduced below. unicode-ident additionally requires Unicode-3.0. Installed Node packages are not vendored; their notices remain in their packages. The adapted HTTP example retains its separate hot-hook MIT notice in example/LICENSE.hot-hook.md.
 
 
