@@ -90,6 +90,9 @@ The small Node adapter uses [http.server.request.start](https://nodejs.org/docs/
 ## Verify
 
 ```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run check
+npm run test:conventions
 npm ci --prefix example --ignore-scripts --no-audit --no-fund
 cargo fmt --all -- --check
 cargo clippy --locked --all-targets -- -D warnings

@@ -4,7 +4,7 @@
 
 Use Conventional Commits and SemVer. Substantial work belongs in a feature branch and a pull request, linked to a focused issue and milestone. Keep the public roadmap and Unreleased changelog accurate. Architectural changes need an ADR. Never force-push shared history or publish private context, credentials, personal paths or local build files.
 
-The intended `main` protection is: a pull request, the `CI required` check against an up-to-date branch, resolved conversations, linear history, and no force pushes or deletion. A solo maintainer needs no second approval. Squash merges keep the main history focused. Repository settings, rather than this document alone, enforce these rules.
+The `main` protection requires a pull request, `CI required` and `Conventions` checks against an up-to-date branch, resolved conversations, linear history, and no force pushes or deletion. A solo maintainer needs no second approval. Squash merges keep the main history focused. See the [code, commit and branch rules](CONVENTIONS.md). Repository settings, rather than this document alone, enforce these rules.
 
 Protected branches are [available for public repositories on GitHub Free](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches); a paid plan is not needed for this public repository.
 

@@ -1,11 +1,15 @@
 // HTTP client + test oracle. The observer never sees the expected price or the test case.
-import { server } from './src/index.js'
-import { once } from 'node:events'
+
 import assert from 'node:assert/strict'
+import { once } from 'node:events'
 import { readFile, writeFile } from 'node:fs/promises'
 import { setTimeout as pause } from 'node:timers/promises'
+import { server } from './src/index.js'
 
-const deadline = setTimeout(() => { console.error('Timed out waiting for real hot reload'); process.exit(2) }, 15000)
+const deadline = setTimeout(() => {
+  console.error('Timed out waiting for real hot reload')
+  process.exit(2)
+}, 15000)
 try {
   if (!server.listening) await once(server, 'listening')
   const base = 'http://127.0.0.1:' + server.address().port
@@ -18,7 +22,9 @@ try {
   const prices = process.argv.slice(2).map(Number)
   assert.equal(prices.length, 1)
   let disposals = 0
-  process.on('shop:disposed', () => { disposals++ })
+  process.on('shop:disposed', () => {
+    disposals++
+  })
   assert.equal(await request('/version'), 'price=10')
   assert.equal(await request('/quote'), 'price=10')
   const blocked = once(process, 'shop:blocked')
@@ -45,11 +51,16 @@ try {
   process.emit('shop:resume')
   const slow = await pending
   assert.equal(slow, 'price=10')
-  console.log('  HTTP client   /version ' + current + '   /quote ' + quotes.join(', ') + '   /slow ' + slow)
+  console.log(
+    '  HTTP client   /version ' + current + '   /quote ' + quotes.join(', ') + '   /slow ' + slow
+  )
   console.log('  Cleanup       dispose calls = ' + disposals)
   assert.deepEqual(quotes, Array(3).fill('price=' + prices[0]))
   assert.equal(disposals, prices[0] === 15 ? 1 : 0)
-  await new Promise(resolve => { server.close(resolve); server.closeIdleConnections() })
+  await new Promise((resolve) => {
+    server.close(resolve)
+    server.closeIdleConnections()
+  })
   clearTimeout(deadline)
   process.exitCode = 0
 } catch (error) {

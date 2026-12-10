@@ -2,8 +2,18 @@
   "name": "ghostepoch-http-example",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=24.11.1 <25" },
-  "dependencies": { "hot-hook": "1.1.0" },
-  "hotHook": { "boundaries": ["./src/app.js"] },
-  "scripts": { "start": "node --import hot-hook/register src/index.js" }
+  "engines": {
+    "node": ">=24.11.1 <25"
+  },
+  "dependencies": {
+    "hot-hook": "1.1.0"
+  },
+  "hotHook": {
+    "boundaries": [
+      "./src/app.js"
+    ]
+  },
+  "scripts": {
+    "start": "node --import hot-hook/register src/index.js"
+  }
 }

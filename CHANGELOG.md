@@ -11,6 +11,7 @@ Changes follow Semantic Versioning. No release has been published.
 - Real HTTP/HMR comparison of stock hot-hook 1.1.0 and an isolated dispose-path fix.
 - Transport regressions covering spoofed, partial, split and binary application logs, corrupt records and abrupt exits.
 - Contribution guidelines, architecture decisions, issue templates and cross-platform CI configuration.
+- Enforced code, commit, PR-title and branch conventions, with Biome for JavaScript and policy regression tests.
 
 ### Fixed
 

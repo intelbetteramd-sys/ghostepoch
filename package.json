@@ -1,0 +1,18 @@
+{
+  "name": "ghostepoch-dev-tools",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.11.1 <25"
+  },
+  "scripts": {
+    "check": "biome check biome.json package.json adapter example scripts",
+    "format": "biome format --write biome.json package.json adapter example scripts",
+    "check:conventions": "node scripts/check-conventions.mjs",
+    "test:conventions": "node --test scripts/check-conventions.test.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10"
+  },
+  "license": "MIT OR Apache-2.0"
+}

@@ -8,11 +8,17 @@ For bugs, include the Node version, operating system, hot-hook version, a minima
 
 Discuss substantial features in an issue before implementing them. The current scope is one Rust CLI and one hot-hook adapter. See [ROADMAP.md](ROADMAP.md) and [architecture](docs/ARCHITECTURE.md).
 
+Read the exact [code, commit and branch conventions](docs/CONVENTIONS.md) before opening a PR. CI checks the branch name, every PR commit and the PR title, along with Rust and JavaScript formatting/lint.
+
 ## Local checks
 
 Install Rust through rustup and Node.js 24.x with npm. `rust-toolchain.toml` pins the Rust version and components. Run from the checkout root:
 
 ```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run check
+npm run test:conventions
+npm run check:conventions
 npm ci --prefix example --ignore-scripts --no-audit --no-fund
 cargo fmt --all -- --check
 cargo clippy --locked --all-targets -- -D warnings

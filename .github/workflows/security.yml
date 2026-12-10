@@ -3,9 +3,9 @@ name: Dependency audit
 on:
   push:
     branches: [main]
-    paths: [Cargo.lock, example/package-lock.json, .github/workflows/security.yml]
+    paths: [Cargo.lock, package-lock.json, example/package-lock.json, .github/workflows/security.yml]
   pull_request:
-    paths: [Cargo.lock, example/package-lock.json, .github/workflows/security.yml]
+    paths: [Cargo.lock, package-lock.json, example/package-lock.json, .github/workflows/security.yml]
   schedule:
     - cron: '17 6 * * 1'
   workflow_dispatch:
@@ -35,4 +35,6 @@ jobs:
           cargo audit --deny warnings
       - name: Audit example dependencies
         working-directory: example
+        run: npm audit --audit-level=low
+      - name: Audit development tooling
         run: npm audit --audit-level=low
