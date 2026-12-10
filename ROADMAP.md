@@ -10,7 +10,7 @@ Ghostepoch is **Experimental / Early Development**. These are milestones and acc
 - [x] Isolate observation events from application stdout/stderr (GE-101).
 - [x] Verify the native Windows build and clean-install demo.
 - [ ] Validate an independent application with a direct HTTP writer; document setup changes and false positives.
-- [ ] Confirm the CI matrix across Windows, Linux, macOS and the supported Node 24 range.
+- [x] Confirm the CI matrix across Windows, Linux, macOS and the supported Node 24 range.
 
 ## Pre-release: make runs dependable
 

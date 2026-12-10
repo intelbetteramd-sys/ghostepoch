@@ -1,5 +1,15 @@
 version: 2
 updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    groups:
+      development-tooling:
+        patterns: ['*']
+    commit-message:
+      prefix: chore(deps)
   - package-ecosystem: cargo
     directory: /
     schedule:

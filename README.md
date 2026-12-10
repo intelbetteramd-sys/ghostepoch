@@ -90,6 +90,9 @@ The small Node adapter uses [http.server.request.start](https://nodejs.org/docs/
 ## Verify
 
 ```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run check
+npm run test:conventions
 npm ci --prefix example --ignore-scripts --no-audit --no-fund
 cargo fmt --all -- --check
 cargo clippy --locked --all-targets -- -D warnings
@@ -122,7 +125,7 @@ These are complementary techniques. Ghostepoch does not identify every retained 
 | Runtime | Node.js 24.x, starting at 24.11.1 |
 | Adapter | hot-hook 1.1.0, ESM, Node HTTP/1 |
 | Local verification | Windows x64, Node 24.22.3, native Rust build; earlier prototype tested on Linux x64 |
-| CI targets | Linux, Windows and macOS; Node 24.11.1 and current 24.x on Linux |
+| Verified CI | Linux x64, Windows x64 (MSVC), macOS arm64 with Node 24.22.3; Linux also with Node 24.11.1 ([run](https://github.com/intelbetteramd-sys/ghostepoch/actions/runs/48530224835)) |
 | TypeScript | [Controlled upstream example](UPSTREAM.md); no general framework compatibility claim |
 
 Workers, Express/Fastify response helpers, HTTP/2 and other runtimes remain unverified. Read the limitations above before interpreting a finding.

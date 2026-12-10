@@ -11,11 +11,13 @@ Changes follow Semantic Versioning. No release has been published.
 - Real HTTP/HMR comparison of stock hot-hook 1.1.0 and an isolated dispose-path fix.
 - Transport regressions covering spoofed, partial, split and binary application logs, corrupt records and abrupt exits.
 - Contribution guidelines, architecture decisions, issue templates and cross-platform CI configuration.
+- Enforced code, commit, PR-title and branch conventions, with Biome for JavaScript and policy regression tests.
 
 ### Fixed
 
 - GE-101: application stdout no longer carries observer events. A separate synchronous event journal detects missing, corrupt and truncated observations.
+- Commit policy checks read raw headers so Git's display normalization cannot hide malformed whitespace or empty messages.
 
 ### Validation
 
-- Native Windows x64 build and real hot-hook demo verified with Node 24.22.3. Current CI results are available in the repository's Actions tab.
+- Native Windows x64 build and real hot-hook demo verified with Node 24.22.3. CI also verified Linux x64, Windows x64 (MSVC) and macOS arm64 with Node 24.22.3, plus Linux with Node 24.11.1. Current results are available in the repository's Actions tab.

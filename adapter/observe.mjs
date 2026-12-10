@@ -1,9 +1,9 @@
 // Scoped to HTTP/1 responses completed directly by an ESM hot-hook module.
 import { subscribe } from 'node:diagnostics_channel'
-import { getCallSites } from 'node:util'
-import { fileURLToPath } from 'node:url'
-import { relative } from 'node:path'
 import { closeSync, openSync, writeSync } from 'node:fs'
+import { relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { getCallSites } from 'node:util'
 
 const servers = new WeakMap()
 let nextServer = 0
@@ -41,17 +41,29 @@ function frame(site, mapped) {
     const sameSource = mapped?.scriptName === url.href && mapped?.lineNumber
     const line = sameSource ? mapped.lineNumber : site.lineNumber
     const generated = !sameSource && /\.[cm]?tsx?$/.test(url.pathname)
-    return { file: relative(process.cwd(), fileURLToPath(url)).replaceAll('\\', '/'),
-      revision: Number(rev), script: site.scriptId, line, generated,
-      name: site.functionName || '<anonymous>' }
-  } catch { return null }
+    return {
+      file: relative(process.cwd(), fileURLToPath(url)).replaceAll('\\', '/'),
+      revision: Number(rev),
+      script: site.scriptId,
+      line,
+      generated,
+      name: site.functionName || '<anonymous>'
+    }
+  } catch {
+    return null
+  }
 }
 
 subscribe('http.server.request.start', ({ request, response, server }) => {
   if (!servers.has(server)) servers.set(server, ++nextServer)
   const id = ++requestId
-  send({ event: 'start', id, server: servers.get(server), method: request.method,
-    path: request.url.split('?')[0] })
+  send({
+    event: 'start',
+    id,
+    server: servers.get(server),
+    method: request.method,
+    path: request.url.split('?')[0]
+  })
   const end = response.end
   let writer = null
   let ended = false
@@ -66,10 +78,16 @@ subscribe('http.server.request.start', ({ request, response, server }) => {
     if (!ended) {
       ended = true
       const chunk = args[0]
-      if (request.method !== 'HEAD' && !streamed &&
-          (typeof chunk === 'string' || ArrayBuffer.isView(chunk)) && chunk.length > 0) {
-        writer = frame(getCallSites(2, { sourceMap: false })[1],
-          getCallSites(2, { sourceMap: true })[1])
+      if (
+        request.method !== 'HEAD' &&
+        !streamed &&
+        (typeof chunk === 'string' || ArrayBuffer.isView(chunk)) &&
+        chunk.length > 0
+      ) {
+        writer = frame(
+          getCallSites(2, { sourceMap: false })[1],
+          getCallSites(2, { sourceMap: true })[1]
+        )
       }
     }
     return Reflect.apply(end, this, args)

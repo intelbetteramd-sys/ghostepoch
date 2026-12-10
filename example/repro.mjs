@@ -1,9 +1,20 @@
 // Pure Node reproduction. No Ghostepoch observer, Rust, or Inspector is required.
-import { cpSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { spawnSync } from 'node:child_process'
+
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import {
+  copyFileSync,
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 
 function prepare(dir, mode) {
@@ -29,13 +40,24 @@ if (process.argv[2] === '--prepare') {
   prepare(process.argv[3], process.argv[4])
 } else {
   const dir = mkdtempSync('.scenario-with space-')
-  for (const [mode, price] of [['stock', '10'], ['patched', '15']]) {
+  for (const [mode, price] of [
+    ['stock', '10'],
+    ['patched', '15']
+  ]) {
     if (mode === 'patched') mkdirSync(dir)
     try {
       prepare(dir, mode)
       console.log(mode, dir)
-      const child = spawnSync(process.execPath, ['--import', 'hot-hook/register', 'drive.mjs', price],
-        { cwd: dir, stdio: 'inherit', env: { ...process.env, PORT: '0', HOT_HOOK_WATCH: 'true' }, timeout: 20000 })
+      const child = spawnSync(
+        process.execPath,
+        ['--import', 'hot-hook/register', 'drive.mjs', price],
+        {
+          cwd: dir,
+          stdio: 'inherit',
+          env: { ...process.env, PORT: '0', HOT_HOOK_WATCH: 'true' },
+          timeout: 20000
+        }
+      )
       if (child.error) throw child.error
       assert.equal(child.status, 0)
     } finally {
