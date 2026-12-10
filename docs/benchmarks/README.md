@@ -173,3 +173,49 @@ pace at every instant. There is no evidence here to justify changing the 10 ms
 polling interval. Measure backlog/CPU with profiling before changing it, and
 retain event ordering, completeness checks and stdout isolation in any future
 transport design.
+
+## Bounded-engine follow-up
+
+[Raw bounded-engine JSON, Windows x64, 2026-12-10](windows-bounded-node24-2026-12-10.json)
+records a fresh full 12-process run on the same hardware and Node 24.22.3.
+It uses the new admission checks, failure protocol and bounded reader, with an
+explicit **268,435,456-byte (256 MiB)** budget for the observed processes:
+
+```sh
+node scripts/measure-overhead.mjs target/release/ghostepoch --journal-limit-bytes 268435456 --output artifacts/bounded-overhead.json
+```
+
+Use the `.exe` path on Windows. The larger budget permits sustained measurement
+without treating cap exhaustion as a successful partial sample; it is not the
+product default. Default/minimum/maximum budgets and actual exhaustion are
+covered separately by `scripts/test-journal-limit.mjs`. The report retains the
+exact configured budget, binary hash, source hashes and every sample. All 12
+processes exit 0 and clean their journals.
+
+Five paired samples, medians (descriptive, without confidence bounds):
+
+| Metric | Node-only + hot-hook | Bounded Ghostepoch |
+| --- | ---: | ---: |
+| Startup, ms | 261.88 | 291.64 |
+| Stable requests/s | 2,083.65 | 1,672.89 |
+| Stable sample p95 latency, ms | 10.22 | 12.50 |
+| Post-reload requests/s | 2,105.37 | 1,833.09 |
+| Post-reload sample p95 latency, ms | 9.88 | 10.05 |
+
+The sustained observed window completes **112,482** measured requests in
+60,006 ms (1,874.51 requests/s, p95 10.02 ms). It adds **35,445,004 journal bytes**,
+or **315.12 bytes/request**. Including warmup and probes, the process verifies
+**113,254 responses and 226,508 events**, with a final pre-exit journal of
+35,681,511 bytes, complete stdout of 6,684,238 bytes and normal shutdown of
+93.60 ms. Every post-reload route response is compared, with no STALE, UNKNOWN
+or missing events.
+
+The sustained Node-only window completes 106,023 measured requests (1,766.90
+requests/s, p95 13.66 ms), with normal shutdown of 100.30 ms. Its fixed execution
+order and shared-machine conditions do not establish that observation increases
+throughput. Likewise, comparing this session with the earlier uncapped report
+does not establish an optimization: environment/JIT/cache/thermal conditions
+are not controlled between sessions. The result demonstrates successful
+sustained operation within the explicit budget, not a performance improvement
+or removal of linear storage cost. Ordinary records retain their original
+shape; counter widths and workload affect average bytes/request.
