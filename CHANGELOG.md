@@ -6,6 +6,8 @@ Changes follow Semantic Versioning. No release has been published.
 
 ### Added
 
+- A 64 MiB observation-journal budget, configurable with `run --probe /path --journal-limit-bytes N entry`. Whole-record admission reserves terminal space, exhaustion fails explicitly with operational exit 2, and handled failures reap the target and clean owned files. Added cross-platform budget, in-flight, exact-boundary and write-failure regressions.
+
 - Reproducible AxiomCAD server overhead benchmark with paired Node-only controls, startup and request distributions, a sustained load run, journal-growth accounting and a cross-platform correctness smoke profile. The initial Windows report documents noisy timings and linear journal growth without making general performance claims.
 
 - A pinned AxiomCAD dev-server fixture validates its unchanged direct HTTP handler with an explicitly added hot-hook integration: real header reload, three CURRENT responses and one deterministically scheduled old IN FLIGHT response, with Node-only controls and preserved MIT provenance.
@@ -19,6 +21,9 @@ Changes follow Semantic Versioning. No release has been published.
 - A pinned external tracking-pixel-server fixture verifies real HMR through H3 and an explicit UNKNOWN outcome instead of a false comparable result, with Node-only controls and audited dependency adaptations.
 
 ### Fixed
+
+- Journal draining now uses bounded batches and fully drains final backlogs after target exit. Transport failures permanently prevent successful completion; a throwing application exit hook cannot keep Node alive after an unrecoverable observer write failure.
+- A target resumed by a throwing normal-exit hook cannot write observations through the closed journal descriptor into a later application file.
 
 - GE-101: application stdout no longer carries observer events. A separate synchronous event journal detects missing, corrupt and truncated observations.
 - Commit policy checks read raw headers so Git's display normalization cannot hide malformed whitespace or empty messages.

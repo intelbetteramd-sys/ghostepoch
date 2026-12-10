@@ -32,7 +32,9 @@ import {
 const root = fileURLToPath(new URL('../', import.meta.url))
 const args = process.argv.slice(2)
 if (args.includes('--help')) {
-  console.log('node scripts/measure-overhead.mjs [binary] [--smoke] [--output report.json]')
+  console.log(
+    'node scripts/measure-overhead.mjs [binary] [--smoke] [--journal-limit-bytes N] [--output report.json]'
+  )
   process.exit(0)
 }
 const bin = resolve(
@@ -42,10 +44,20 @@ const bin = resolve(
 )
 let smoke = false
 let output
+let journalLimitBytes
 while (args.length) {
   const flag = args.shift()
   if (flag === '--smoke') smoke = true
-  else if (flag === '--output' && args[0] && !args[0].startsWith('--'))
+  else if (flag === '--journal-limit-bytes') {
+    const raw = args.shift()
+    journalLimitBytes = Number(raw)
+    assert.ok(
+      /^[0-9]+$/.test(raw ?? '') &&
+        Number.isSafeInteger(journalLimitBytes) &&
+        journalLimitBytes >= 4096,
+      'Expected 4096..9007199254740991 decimal journal bytes'
+    )
+  } else if (flag === '--output' && args[0] && !args[0].startsWith('--'))
     output = resolve(args.shift())
   else throw Error(`Invalid benchmark option: ${flag}`)
 }
@@ -91,6 +103,7 @@ const report = {
     bodyBytes: statSync(join(fixture, 'upstream/index.html')).size
   },
   engine: { version: version.stdout.trim(), binarySha256: sha(bin) },
+  journalLimitBytes: journalLimitBytes ?? 'binary default',
   sourceSha256: Object.fromEntries(
     [
       'scripts/measure-overhead.mjs',
@@ -149,7 +162,15 @@ async function run(mode, pair, sustained) {
   const child = spawn(
     observed ? bin : process.execPath,
     observed
-      ? ['run', '--probe', '/index.html', 'benchmark-server.mjs']
+      ? [
+          'run',
+          '--probe',
+          '/index.html',
+          ...(journalLimitBytes === undefined
+            ? []
+            : ['--journal-limit-bytes', String(journalLimitBytes)]),
+          'benchmark-server.mjs'
+        ]
       : ['--import', 'hot-hook/register', 'benchmark-server.mjs'],
     { cwd: work, env, stdio: ['ignore', ...fds], windowsHide: true }
   )
