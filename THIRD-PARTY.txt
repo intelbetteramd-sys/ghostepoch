@@ -1,5 +1,8 @@
 THIRD-PARTY NOTICES
 
+The AxiomCAD development server fixture retains its upstream MIT license in
+fixtures/axiom-cad/upstream/LICENSE. Copyright (c) 2026 Axiom CAD contributors.
+
 The tracking-pixel-server source fixture retains its upstream MIT license in
 fixtures/tracking-pixel-server/upstream/LICENSE. Copyright (c) 2025 David Myers.
 
