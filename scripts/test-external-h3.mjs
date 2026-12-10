@@ -9,6 +9,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync
 } from 'node:fs'
@@ -34,7 +35,9 @@ for (const [file, hash] of Object.entries(hashes)) {
   assert.equal(actual, hash, `Upstream fixture changed: ${file}`)
 }
 
-const scratch = mkdtempSync(join(tmpdir(), 'ghostepoch external H3-'))
+// Old hot-hook keys its module graph differently from watcher notifications
+// when Windows TEMP uses an 8.3 alias or junction. Start from the physical path.
+const scratch = realpathSync.native(mkdtempSync(join(tmpdir(), 'ghostepoch external H3-')))
 const journals = join(scratch, 'events')
 mkdirSync(journals)
 const env = {

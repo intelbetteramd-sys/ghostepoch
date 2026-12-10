@@ -19,6 +19,7 @@ Changes follow Semantic Versioning. No release has been published.
 
 - GE-101: application stdout no longer carries observer events. A separate synchronous event journal detects missing, corrupt and truncated observations.
 - Commit policy checks read raw headers so Git's display normalization cannot hide malformed whitespace or empty messages.
+- External fixture setup canonicalizes temporary paths so old hot-hook sees consistent module and watcher paths on Windows, with an aliased-directory regression.
 
 ### Validation
 
