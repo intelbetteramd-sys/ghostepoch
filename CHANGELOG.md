@@ -19,4 +19,4 @@ Changes follow Semantic Versioning. No release has been published.
 
 ### Validation
 
-- Native Windows x64 build and real hot-hook demo verified with Node 24.22.3. Current CI results are available in the repository's Actions tab.
+- Native Windows x64 build and real hot-hook demo verified with Node 24.22.3. CI also verified Linux x64, Windows x64 (MSVC) and macOS arm64 with Node 24.22.3, plus Linux with Node 24.11.1. Current results are available in the repository's Actions tab.
