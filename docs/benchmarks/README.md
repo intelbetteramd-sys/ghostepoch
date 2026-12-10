@@ -174,7 +174,7 @@ polling interval. Measure backlog/CPU with profiling before changing it, and
 retain event ordering, completeness checks and stdout isolation in any future
 transport design.
 
-## Bounded-engine follow-up
+## Initial bounded-engine follow-up
 
 [Raw bounded-engine JSON, Windows x64, 2026-12-10](windows-bounded-node24-2026-12-10.json)
 records a fresh full 12-process run on the same hardware and Node 24.22.3.
@@ -219,3 +219,28 @@ are not controlled between sessions. The result demonstrates successful
 sustained operation within the explicit budget, not a performance improvement
 or removal of linear storage cost. Ordinary records retain their original
 shape; counter widths and workload affect average bytes/request.
+
+## Final bounded engine with closed-descriptor protection
+
+[Final bounded-engine JSON, Windows x64, 2026-12-10](windows-bounded-final-node24-2026-12-10.json)
+repeats the complete 12-process profile after the guard against a target
+resuming after END and reusing the closed journal descriptor. It uses the same
+explicit 256 MiB budget, hardware/runtime and workload. Every process exits 0
+and removes its owned journal. The raw report records the final source hashes
+and executable SHA-256; the earlier bounded report remains a separate snapshot
+of its pre-guard engine.
+
+The final sustained observed window verifies **83,018 measured requests** in
+60,011 ms (1,383.39 requests/s, p95 17.30 ms), adding **26,106,862 journal bytes**
+(314.47 bytes/request). The complete process verifies **83,664 responses and
+167,328 events**, with a 26,304,561-byte pre-exit journal, 4,925,172 stdout bytes,
+normal shutdown of 126.71 ms and no stale/unknown/missing observations. The
+Node-only sustained window verifies 89,670 measured requests (1,494.34 requests/s,
+p95 14.84 ms), with normal shutdown of 98.91 ms.
+
+These are additional validation samples, not evidence that the descriptor
+guard causes a speedup or slowdown. The control and observed rates both vary
+between sessions on this shared machine. All timing, interpretation and
+fixed-order limitations above continue to apply. The actual resumed-exit/file
+preservation behavior is covered by the dedicated journal regression, rather
+than inferred from a normally exiting load run.

@@ -114,6 +114,12 @@ call; the already-entered hooks are skipped. Rust treats a missing or partial
 terminal stream as an operational error. An application's exception handler
 must not keep an observably failed target running indefinitely.
 
+A normal exit hook can also throw after END has already closed the journal.
+Mark the descriptor closed before closing it. Any subsequent record attempt
+forces an operational failure instead of writing to a descriptor that an
+application file might have reused. A resumed target cannot silently continue
+observing through that stale handle.
+
 ### Parent validation and scheduling
 
 The Rust reader also rejects a journal whose length exceeds the configured

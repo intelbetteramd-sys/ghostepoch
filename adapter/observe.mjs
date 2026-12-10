@@ -24,6 +24,7 @@ const maxRecord = 65536
 let used = 0
 let sequence = 0
 let failed = false
+let closed = false
 const write = (bytes) => {
   let offset = 0
   while (offset < bytes.length) {
@@ -63,6 +64,9 @@ const fail = (reason) => {
   return false
 }
 const record = (data, terminal = false) => {
+  // An application exit hook can throw and resume the target after END. Its
+  // own file may then reuse this descriptor; never write through a closed fd.
+  if (closed) writeFailed()
   if (failed) return false
   const bytes = Buffer.from(JSON.stringify(data) + '\n')
   if (bytes.length > maxRecord) return fail('record')
@@ -80,6 +84,7 @@ const send = (payload) => {
 }
 process.once('exit', () => {
   if (!failed) record({ transport: 'end', sequence }, true)
+  closed = true
   try {
     closeSync(channel)
   } catch {}

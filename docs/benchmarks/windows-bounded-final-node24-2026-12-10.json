@@ -1,0 +1,679 @@
+{
+  "schemaVersion": 1,
+  "generatedUtc": "2026-12-10T14:34:53.533Z",
+  "smoke": false,
+  "config": {
+    "pairs": 5,
+    "warmupMs": 500,
+    "phaseMs": 2000,
+    "sustainedMs": 60000,
+    "concurrency": 16
+  },
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "os": "Windows_NT",
+    "release": "10.0.26300",
+    "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+    "logicalCpus": 16,
+    "availableParallelism": 16,
+    "memoryMiB": 15773,
+    "node": "24.22.3"
+  },
+  "target": {
+    "project": "wieslawsoltes/AxiomCAD",
+    "upstreamRevision": "817b75edfd330cb4346d941528928b7ef0c46eef",
+    "hotHook": "1.1.0",
+    "component": "development HTTP server with explicitly added hot-hook integration",
+    "bodyBytes": 6570
+  },
+  "engine": {
+    "version": "ghostepoch 0.0.1",
+    "binarySha256": "135101057df17832b17b720aae0d61d3a5bf61054ab049fe0a93358b34d07c9f"
+  },
+  "journalLimitBytes": 268435456,
+  "sourceSha256": {
+    "scripts/measure-overhead.mjs": "b51cbe29eb922181c4383728338e8dc0f97e4d9ea5945bfdc85f58a75a0b6559",
+    "fixtures/axiom-cad/benchmark-server.mjs": "3f35df8fed4ab828f6ddfb02ee7c69c6297abf3a587894b434829dafad0cd2c3",
+    "fixtures/axiom-cad/setup.mjs": "b202d36e78f357994f7962a31c438e7e5ce7a0a4bc55e89ac2918feef8dfd4d8",
+    "fixtures/axiom-cad/package-lock.json": "497b8810e7754329fc93b9e2c21fb420a1ff6dcf959af3547b4f060d3cd858e0",
+    "src/main.rs": "79dc437a2199dc35afee145c2efa87cba0f280d2e522b642d73e363d447f2a69",
+    "src/observe.rs": "61459c4bdbb8a1284d6a08ae6065e335d0b04c12ad58662e8819cae8ae0892a0",
+    "src/transport.rs": "5928cd2a82fbcaae1182339fc2df663dee1c57c046a177c552324ceeb6d26209",
+    "adapter/observe.mjs": "1c426c4226fd23670fe2aa35fef5099881910e27e4a00055245265d981f7266d"
+  },
+  "runs": [
+    {
+      "mode": "node-only",
+      "pair": 1,
+      "sustained": false,
+      "startupMs": 451.83690000000024,
+      "phases": [
+        {
+          "label": "stable",
+          "requests": 3295,
+          "elapsedMs": 2005.6102,
+          "requestsPerSecond": 1642.8915249832694,
+          "latencyMs": {
+            "min": 4.7545999999993,
+            "median": 9.192299999999705,
+            "p95": 13.495300000000043,
+            "p99": 14.983499999999822,
+            "max": 16.82299999999941
+          },
+          "journalBytes": 0,
+          "journalBytesPerRequest": null,
+          "stdoutBytesAtBoundary": 0
+        },
+        {
+          "label": "reloaded",
+          "requests": 3231,
+          "elapsedMs": 2005.6714000000002,
+          "requestsPerSecond": 1610.9318804665609,
+          "latencyMs": {
+            "min": 4.837800000000243,
+            "median": 9.335399999999936,
+            "p95": 13.835900000000038,
+            "p99": 15.525000000000546,
+            "max": 22.158699999999953
+          },
+          "journalBytes": 0,
+          "journalBytesPerRequest": null,
+          "stdoutBytesAtBoundary": 0
+        }
+      ],
+      "totalHttpRequests": 8163,
+      "observedCurrent": null,
+      "finalJournalBytesBeforeShutdown": 0,
+      "journalEventsBeforeShutdown": null,
+      "shutdownMs": 92.84310000000005,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "exitCode": 0
+    },
+    {
+      "mode": "observed",
+      "pair": 1,
+      "sustained": false,
+      "startupMs": 323.40930000000026,
+      "phases": [
+        {
+          "label": "stable",
+          "requests": 3131,
+          "elapsedMs": 2008.5275000000001,
+          "requestsPerSecond": 1558.8534386509518,
+          "latencyMs": {
+            "min": 7.1247999999995955,
+            "median": 9.831899999999223,
+            "p95": 13.567999999999302,
+            "p99": 15.494500000000698,
+            "max": 21.058200000001307
+          },
+          "journalBytes": 969918,
+          "journalBytesPerRequest": 309.7789843500479,
+          "stdoutBytesAtBoundary": 0
+        },
+        {
+          "label": "reloaded",
+          "requests": 3164,
+          "elapsedMs": 2007.8109999999997,
+          "requestsPerSecond": 1575.8455352620344,
+          "latencyMs": {
+            "min": 7.215799999999945,
+            "median": 9.693199999999706,
+            "p95": 13.529599999999846,
+            "p99": 15.142400000000634,
+            "max": 18.723900000000867
+          },
+          "journalBytes": 986237,
+          "journalBytesPerRequest": 311.70575221238937,
+          "stdoutBytesAtBoundary": 183454
+        }
+      ],
+      "totalHttpRequests": 7698,
+      "observedCurrent": 3913,
+      "finalJournalBytesBeforeShutdown": 2388510,
+      "journalEventsBeforeShutdown": 15396,
+      "shutdownMs": 117.64220000000023,
+      "stdoutBytes": 227168,
+      "stderrBytes": 0,
+      "exitCode": 0
+    },
+    {
+      "mode": "observed",
+      "pair": 2,
+      "sustained": false,
+      "startupMs": 318.4292999999998,
+      "phases": [
+        {
+          "label": "stable",
+          "requests": 3111,
+          "elapsedMs": 2008.091199999999,
+          "requestsPerSecond": 1549.2324253002064,
+          "latencyMs": {
+            "min": 7.361000000000786,
+            "median": 9.86449999999968,
+            "p95": 13.734200000000783,
+            "p99": 15.760299999999916,
+            "max": 21.48530000000028
+          },
+          "journalBytes": 963740,
+          "journalBytesPerRequest": 309.7846351655416,
+          "stdoutBytesAtBoundary": 0
+        },
+        {
+          "label": "reloaded",
+          "requests": 3217,
+          "elapsedMs": 2008.910899999999,
+          "requestsPerSecond": 1601.3651974311065,
+          "latencyMs": {
+            "min": 6.947100000001228,
+            "median": 9.541399999998248,
+            "p95": 13.366300000001502,
+            "p99": 14.949599999999919,
+            "max": 17.6987999999983
+          },
+          "journalBytes": 1002801,
+          "journalBytesPerRequest": 311.71930369909853,
+          "stdoutBytesAtBoundary": 186586
+        }
+      ],
+      "totalHttpRequests": 7765,
+      "observedCurrent": 3989,
+      "finalJournalBytesBeforeShutdown": 2409414,
+      "journalEventsBeforeShutdown": 15530,
+      "shutdownMs": 127.20669999999882,
+      "stdoutBytes": 231576,
+      "stderrBytes": 0,
+      "exitCode": 0
+    },
+    {
+      "mode": "node-only",
+      "pair": 2,
+      "sustained": false,
+      "startupMs": 278.39719999999943,
+      "phases": [
+        {
+          "label": "stable",
+          "requests": 3294,
+          "elapsedMs": 2005.4089999999997,
+          "requestsPerSecond": 1642.5577026930669,
+          "latencyMs": {
+            "min": 5.811900000000605,
+            "median": 9.135999999998603,
+            "p95": 13.526299999997718,
+            "p99": 14.790799999998853,
+            "max": 17.36829999999827
+          },
+          "journalBytes": 0,
+          "journalBytesPerRequest": null,
+          "stdoutBytesAtBoundary": 0
+        },
+        {
+          "label": "reloaded",
+          "requests": 3310,
+          "elapsedMs": 2004.943299999999,
+          "requestsPerSecond": 1650.919504805947,
+          "latencyMs": {
+            "min": 4.812099999999191,
+            "median": 9.1391999999978,
+            "p95": 13.45890000000145,
+            "p99": 15.60229999999865,
+            "max": 24.720099999998638
+          },
+          "journalBytes": 0,
+          "journalBytesPerRequest": null,
+          "stdoutBytesAtBoundary": 0
+        }
+      ],
+      "totalHttpRequests": 8245,
+      "observedCurrent": null,
+      "finalJournalBytesBeforeShutdown": 0,
+      "journalEventsBeforeShutdown": null,
+      "shutdownMs": 92.87349999999788,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "exitCode": 0
+    },
+    {
+      "mode": "node-only",
+      "pair": 3,
+      "sustained": false,
+      "startupMs": 284.4254000000001,
+      "phases": [
+        {
+          "label": "stable",
+          "requests": 3320,
+          "elapsedMs": 2006.054799999998,
+          "requestsPerSecond": 1654.9896842299638,
+          "latencyMs": {
+            "min": 6.039600000000064,
+            "median": 9.12409999999727,
+            "p95": 13.448700000000827,
+            "p99": 14.775499999999738,
+            "max": 17.365899999997055
+          },
+          "journalBytes": 0,
+          "journalBytesPerRequest": null,
+          "stdoutBytesAtBoundary": 0
+        },
+        {
+          "label": "reloaded",
+          "requests": 3270,
+          "elapsedMs": 2004.5491000000002,
+          "requestsPerSecond": 1631.2895503532438,
+          "latencyMs": {
+            "min": 5.007399999998597,
+            "median": 9.250600000003033,
+            "p95": 13.487900000000081,
+            "p99": 15.070400000000518,
+            "max": 16.650300000001153
+          },
+          "journalBytes": 0,
+          "journalBytesPerRequest": null,
+          "stdoutBytesAtBoundary": 0
+        }
+      ],
+      "totalHttpRequests": 8188,
+      "observedCurrent": null,
+      "finalJournalBytesBeforeShutdown": 0,
+      "journalEventsBeforeShutdown": null,
+      "shutdownMs": 91.9214000000029,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "exitCode": 0
+    },
+    {
+      "mode": "observed",
+      "pair": 3,
+      "sustained": false,
+      "startupMs": 319.78289999999834,
+      "phases": [
+        {
+          "label": "stable",
+          "requests": 3132,
+          "elapsedMs": 2006.8904000000039,
+          "requestsPerSecond": 1560.6233404674185,
+          "latencyMs": {
+            "min": 6.599200000004203,
+            "median": 9.84519999999975,
+            "p95": 13.72609999999986,
+            "p99": 15.607899999995425,
+            "max": 20.205200000000332
+          },
+          "journalBytes": 970188,
+          "journalBytesPerRequest": 309.7662835249042,
+          "stdoutBytesAtBoundary": 0
+        },
+        {
+          "label": "reloaded",
+          "requests": 3155,
+          "elapsedMs": 2007.1765999999989,
+          "requestsPerSecond": 1571.8596958533703,
+          "latencyMs": {
+            "min": 6.353500000004715,
+            "median": 9.673000000002503,
+            "p95": 13.781699999999546,
+            "p99": 15.724199999996927,
+            "max": 20.610999999997148
+          },
+          "journalBytes": 983387,
+          "journalBytesPerRequest": 311.69160063391445,
+          "stdoutBytesAtBoundary": 182932
+        }
+      ],
+      "totalHttpRequests": 7668,
+      "observedCurrent": 3902,
+      "finalJournalBytesBeforeShutdown": 2379150,
+      "journalEventsBeforeShutdown": 15336,
+      "shutdownMs": 108.15749999999389,
+      "stdoutBytes": 226530,
+      "stderrBytes": 0,
+      "exitCode": 0
+    },
+    {
+      "mode": "observed",
+      "pair": 4,
+      "sustained": false,
+      "startupMs": 314.3156000000017,
+      "phases": [
+        {
+          "label": "stable",
+          "requests": 3134,
+          "elapsedMs": 2007.4551999999967,
+          "requestsPerSecond": 1561.1805434064008,
+          "latencyMs": {
+            "min": 6.8510000000023865,
+            "median": 9.756000000001222,
+            "p95": 13.608100000004924,
+            "p99": 15.252300000000105,
+            "max": 19.578200000003562
+          },
+          "journalBytes": 970838,
+          "journalBytesPerRequest": 309.77600510529675,
+          "stdoutBytesAtBoundary": 0
+        },
+        {
+          "label": "reloaded",
+          "requests": 3154,
+          "elapsedMs": 2007.8194000000003,
+          "requestsPerSecond": 1570.8584148554394,
+          "latencyMs": {
+            "min": 6.980499999997846,
+            "median": 9.689399999995658,
+            "p95": 13.738799999999173,
+            "p99": 15.496899999998277,
+            "max": 19.67240000000311
+          },
+          "journalBytes": 983125,
+          "journalBytesPerRequest": 311.70735573874447,
+          "stdoutBytesAtBoundary": 183164
+        }
+      ],
+      "totalHttpRequests": 7692,
+      "observedCurrent": 3909,
+      "finalJournalBytesBeforeShutdown": 2386638,
+      "journalEventsBeforeShutdown": 15384,
+      "shutdownMs": 117.48279999999795,
+      "stdoutBytes": 226936,
+      "stderrBytes": 0,
+      "exitCode": 0
+    },
+    {
+      "mode": "node-only",
+      "pair": 4,
+      "sustained": false,
+      "startupMs": 272.9205000000002,
+      "phases": [
+        {
+          "label": "stable",
+          "requests": 3306,
+          "elapsedMs": 2006.979800000001,
+          "requestsPerSecond": 1647.2512578352798,
+          "latencyMs": {
+            "min": 5.04939999999624,
+            "median": 9.171900000001187,
+            "p95": 13.318200000001525,
+            "p99": 14.846099999995204,
+            "max": 17.4375
+          },
+          "journalBytes": 0,
+          "journalBytesPerRequest": null,
+          "stdoutBytesAtBoundary": 0
+        },
+        {
+          "label": "reloaded",
+          "requests": 3258,
+          "elapsedMs": 2005.6799000000028,
+          "requestsPerSecond": 1624.3868226430327,
+          "latencyMs": {
+            "min": 4.635300000001735,
+            "median": 9.318299999998999,
+            "p95": 13.481500000001688,
+            "p99": 14.974899999993795,
+            "max": 17.69840000000113
+          },
+          "journalBytes": 0,
+          "journalBytesPerRequest": null,
+          "stdoutBytesAtBoundary": 0
+        }
+      ],
+      "totalHttpRequests": 8166,
+      "observedCurrent": null,
+      "finalJournalBytesBeforeShutdown": 0,
+      "journalEventsBeforeShutdown": null,
+      "shutdownMs": 91.84679999999935,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "exitCode": 0
+    },
+    {
+      "mode": "node-only",
+      "pair": 5,
+      "sustained": false,
+      "startupMs": 290.76110000000335,
+      "phases": [
+        {
+          "label": "stable",
+          "requests": 3209,
+          "elapsedMs": 2004.7482000000018,
+          "requestsPerSecond": 1600.6997786554925,
+          "latencyMs": {
+            "min": 4.316700000003038,
+            "median": 9.427700000000186,
+            "p95": 13.91080000000511,
+            "p99": 15.364600000000792,
+            "max": 18.459900000001653
+          },
+          "journalBytes": 0,
+          "journalBytesPerRequest": null,
+          "stdoutBytesAtBoundary": 0
+        },
+        {
+          "label": "reloaded",
+          "requests": 3291,
+          "elapsedMs": 2006.6098999999958,
+          "requestsPerSecond": 1640.07961886364,
+          "latencyMs": {
+            "min": 5.182699999997567,
+            "median": 9.172500000000582,
+            "p95": 13.554900000002817,
+            "p99": 15.140099999996892,
+            "max": 16.67740000000049
+          },
+          "journalBytes": 0,
+          "journalBytesPerRequest": null,
+          "stdoutBytesAtBoundary": 0
+        }
+      ],
+      "totalHttpRequests": 8129,
+      "observedCurrent": null,
+      "finalJournalBytesBeforeShutdown": 0,
+      "journalEventsBeforeShutdown": null,
+      "shutdownMs": 92.04550000000017,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "exitCode": 0
+    },
+    {
+      "mode": "observed",
+      "pair": 5,
+      "sustained": false,
+      "startupMs": 314.23169999999664,
+      "phases": [
+        {
+          "label": "stable",
+          "requests": 3088,
+          "elapsedMs": 2009.3900000000067,
+          "requestsPerSecond": 1536.7847953856592,
+          "latencyMs": {
+            "min": 7.212699999996403,
+            "median": 9.917099999998754,
+            "p95": 13.947000000000116,
+            "p99": 15.624400000000605,
+            "max": 19.776899999997113
+          },
+          "journalBytes": 956578,
+          "journalBytesPerRequest": 309.7726683937824,
+          "stdoutBytesAtBoundary": 0
+        },
+        {
+          "label": "reloaded",
+          "requests": 3079,
+          "elapsedMs": 2006.9598000000042,
+          "requestsPerSecond": 1534.1612721889067,
+          "latencyMs": {
+            "min": 6.9452000000019325,
+            "median": 9.767299999999523,
+            "p95": 14.381799999995565,
+            "p99": 16.54769999999553,
+            "max": 26.28179999999702
+          },
+          "journalBytes": 959695,
+          "journalBytesPerRequest": 311.69048392335174,
+          "stdoutBytesAtBoundary": 179394
+        }
+      ],
+      "totalHttpRequests": 7602,
+      "observedCurrent": 3865,
+      "finalJournalBytesBeforeShutdown": 2358558,
+      "journalEventsBeforeShutdown": 15204,
+      "shutdownMs": 121.99690000000555,
+      "stdoutBytes": 224384,
+      "stderrBytes": 0,
+      "exitCode": 0
+    },
+    {
+      "mode": "observed",
+      "pair": null,
+      "sustained": true,
+      "startupMs": 296.5677999999971,
+      "phases": [
+        {
+          "label": "sustained-reloaded",
+          "requests": 83018,
+          "elapsedMs": 60010.6434,
+          "requestsPerSecond": 1383.3879341476948,
+          "latencyMs": {
+            "min": 6.394000000000233,
+            "median": 10.652799999996205,
+            "p95": 17.295899999997346,
+            "p99": 21.29340000000957,
+            "max": 53.81100000000151
+          },
+          "journalBytes": 26106862,
+          "journalBytesPerRequest": 314.4723072104845,
+          "stdoutBytesAtBoundary": 4889382
+        }
+      ],
+      "totalHttpRequests": 83664,
+      "observedCurrent": 83662,
+      "finalJournalBytesBeforeShutdown": 26304561,
+      "journalEventsBeforeShutdown": 167328,
+      "shutdownMs": 126.7106000000058,
+      "stdoutBytes": 4925172,
+      "stderrBytes": 0,
+      "exitCode": 0
+    },
+    {
+      "mode": "node-only",
+      "pair": null,
+      "sustained": true,
+      "startupMs": 366.1573999999964,
+      "phases": [
+        {
+          "label": "sustained-reloaded",
+          "requests": 89670,
+          "elapsedMs": 60006.2822,
+          "requestsPerSecond": 1494.3435372505048,
+          "latencyMs": {
+            "min": 5.018899999995483,
+            "median": 10.12840000000142,
+            "p95": 14.840500000020256,
+            "p99": 17.236100000009174,
+            "max": 67.47930000000633
+          },
+          "journalBytes": 0,
+          "journalBytesPerRequest": null,
+          "stdoutBytesAtBoundary": 0
+        }
+      ],
+      "totalHttpRequests": 90435,
+      "observedCurrent": null,
+      "finalJournalBytesBeforeShutdown": 0,
+      "journalEventsBeforeShutdown": null,
+      "shutdownMs": 98.91419999999925,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "exitCode": 0
+    }
+  ],
+  "summary": {
+    "node-only": {
+      "startupMs": {
+        "min": 272.9205000000002,
+        "median": 284.4254000000001,
+        "p95": 451.83690000000024,
+        "p99": 451.83690000000024,
+        "max": 451.83690000000024
+      },
+      "phases": {
+        "stable": {
+          "requestsPerSecond": {
+            "min": 1600.6997786554925,
+            "median": 1642.8915249832694,
+            "p95": 1654.9896842299638,
+            "p99": 1654.9896842299638,
+            "max": 1654.9896842299638
+          },
+          "latencyP95Ms": {
+            "min": 13.318200000001525,
+            "median": 13.495300000000043,
+            "p95": 13.91080000000511,
+            "p99": 13.91080000000511,
+            "max": 13.91080000000511
+          }
+        },
+        "reloaded": {
+          "requestsPerSecond": {
+            "min": 1610.9318804665609,
+            "median": 1631.2895503532438,
+            "p95": 1650.919504805947,
+            "p99": 1650.919504805947,
+            "max": 1650.919504805947
+          },
+          "latencyP95Ms": {
+            "min": 13.45890000000145,
+            "median": 13.487900000000081,
+            "p95": 13.835900000000038,
+            "p99": 13.835900000000038,
+            "max": 13.835900000000038
+          }
+        }
+      }
+    },
+    "observed": {
+      "startupMs": {
+        "min": 314.23169999999664,
+        "median": 318.4292999999998,
+        "p95": 323.40930000000026,
+        "p99": 323.40930000000026,
+        "max": 323.40930000000026
+      },
+      "phases": {
+        "stable": {
+          "requestsPerSecond": {
+            "min": 1536.7847953856592,
+            "median": 1558.8534386509518,
+            "p95": 1561.1805434064008,
+            "p99": 1561.1805434064008,
+            "max": 1561.1805434064008
+          },
+          "latencyP95Ms": {
+            "min": 13.567999999999302,
+            "median": 13.72609999999986,
+            "p95": 13.947000000000116,
+            "p99": 13.947000000000116,
+            "max": 13.947000000000116
+          }
+        },
+        "reloaded": {
+          "requestsPerSecond": {
+            "min": 1534.1612721889067,
+            "median": 1571.8596958533703,
+            "p95": 1601.3651974311065,
+            "p99": 1601.3651974311065,
+            "max": 1601.3651974311065
+          },
+          "latencyP95Ms": {
+            "min": 13.366300000001502,
+            "median": 13.738799999999173,
+            "p95": 14.381799999995565,
+            "p99": 14.381799999995565,
+            "max": 14.381799999995565
+          }
+        }
+      }
+    }
+  }
+}

@@ -23,6 +23,7 @@ Changes follow Semantic Versioning. No release has been published.
 ### Fixed
 
 - Journal draining now uses bounded batches and fully drains final backlogs after target exit. Transport failures permanently prevent successful completion; a throwing application exit hook cannot keep Node alive after an unrecoverable observer write failure.
+- A target resumed by a throwing normal-exit hook cannot write observations through the closed journal descriptor into a later application file.
 
 - GE-101: application stdout no longer carries observer events. A separate synchronous event journal detects missing, corrupt and truncated observations.
 - Commit policy checks read raw headers so Git's display normalization cannot hide malformed whitespace or empty messages.

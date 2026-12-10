@@ -12,8 +12,10 @@ import {
   rmSync,
   writeFileSync
 } from 'node:fs'
+import { get } from 'node:http'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
+import { setTimeout as pause } from 'node:timers/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
   fixture,
@@ -24,6 +26,7 @@ import {
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const legacyControl = process.argv.includes('--legacy-control')
+const closedGuardOnly = process.argv.includes('--closed-guard-only')
 const binaryArgument = process.argv.slice(2).find((arg) => !arg.startsWith('--'))
 const bin = resolve(
   binaryArgument ??
@@ -471,6 +474,139 @@ function failed(name, options, expectedReason = 'limit') {
   passed++
 }
 
+async function closedChannelReuse() {
+  const work = join(scratch, 'closed-channel-fd-reuse')
+  mkdirSync(work)
+  copyFileSync(join(fixture, 'package.json'), join(work, 'package.json'))
+  const journals = join(work, 'journals')
+  mkdirSync(journals)
+  writeFileSync(join(journals, 'unrelated.events'), 'leave this file alone\n')
+  const marker = 'APPLICATION-OWNED EXIT LOG\n'
+  // No transport monkeypatch in this case. After END closes the journal, the
+  // application's exit hook opens its own file, naturally reusing the freed fd.
+  // A throwing hook and uncaughtException handler resume the event loop. Only
+  // an external client can reliably trigger new HTTP activity in that state.
+  writeFileSync(
+    join(work, 'driver.mjs'),
+    `
+import { openSync, renameSync, writeFileSync, writeSync } from 'node:fs'
+import { createServer } from 'node:http'
+writeFileSync('child.pid', String(process.pid))
+const server = createServer((req, res) => {
+  res.end('application response')
+  setTimeout(() => process.reallyExit(0), 25)
+})
+setTimeout(() => {
+  writeFileSync('deadline-fired', 'resumed target did not stop')
+  process.reallyExit(7)
+}, 4000)
+process.on('uncaughtException', (error) => {
+  if (error.message !== 'Application exit hook threw') process.reallyExit(8)
+  writeFileSync('resumed.tmp', JSON.stringify({ port: server.address().port }))
+  renameSync('resumed.tmp', 'resumed.json')
+})
+process.once('exit', () => {
+  const fd = openSync('application-owned.log', 'w')
+  writeSync(fd, ${JSON.stringify(marker)})
+  throw Error('Application exit hook threw')
+})
+server.listen(0, '127.0.0.1', () => setTimeout(() => process.exit(0), 50))
+`
+  )
+  const child = spawn(bin, ['run', '--probe', '/index.html', 'driver.mjs'], {
+    cwd: work,
+    env: {
+      ...baseEnv,
+      TMP: journals,
+      TEMP: journals,
+      TMPDIR: journals,
+      NODE_OPTIONS: '',
+      NODE_COMPILE_CACHE: join(work, 'compile-cache')
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true
+  })
+  let exit
+  let spawnError
+  let stdout = ''
+  let stderr = ''
+  child.stdout.on('data', (bytes) => {
+    stdout += bytes
+  })
+  child.stderr.on('data', (bytes) => {
+    stderr += bytes
+  })
+  const exited = new Promise((resolve) => {
+    child.once('error', (error) => {
+      spawnError = error
+      resolve()
+    })
+    child.once('exit', (code, signal) => {
+      exit = { code, signal }
+    })
+    child.once('close', resolve)
+  })
+  let req
+  try {
+    const began = performance.now()
+    while (!existsSync(join(work, 'resumed.json'))) {
+      if (spawnError) throw spawnError
+      assert.equal(exit, undefined, `Target did not resume after its exit hook: ${stderr}`)
+      assert.ok(performance.now() - began < 15000, 'Resumed target startup timed out')
+      await pause(5)
+    }
+    const { port } = JSON.parse(readFileSync(join(work, 'resumed.json'), 'utf8'))
+    assert.ok(Number.isInteger(port) && port > 0 && port <= 65535)
+    const response = new Promise((resolve) => {
+      req = get({ hostname: '127.0.0.1', port, path: '/after-exit', agent: false }, (res) => {
+        res.resume()
+        res.once('end', resolve)
+        res.once('error', resolve)
+      })
+      req.once('error', resolve)
+      req.setTimeout(3000, () => req.destroy(Error('Resumed target HTTP timeout')))
+    })
+    await response
+    while (exit === undefined && !spawnError) {
+      assert.ok(performance.now() - began < 15000, 'Resumed target was not terminated')
+      await pause(10)
+    }
+    if (spawnError) throw spawnError
+    await exited
+    const applicationLog = readFileSync(join(work, 'application-owned.log'), 'utf8')
+    assert.equal(applicationLog, marker, 'Closed observer fd corrupted an application-owned file')
+    assert.deepEqual(exit, { code: 2, signal: null }, `${stdout}\n${stderr}`)
+    assert.match(stderr, /ghostepoch observer: cannot write observation channel/)
+    assert.ok(
+      !/Summary\s+\d+ stale/.test(stdout),
+      'Resumed target was presented as a completed comparison'
+    )
+    assert.ok(!existsSync(join(work, 'deadline-fired')), 'Guard relied on the deadman exit')
+    const pid = Number(readFileSync(join(work, 'child.pid'), 'utf8'))
+    assert.throws(
+      () => process.kill(pid, 0),
+      { code: 'ESRCH' },
+      'Resumed owned target was not reaped'
+    )
+    assertUnrelated(journals)
+    console.log(
+      'PASS journal closed-channel-fd-reuse: application file intact, forced error and owned cleanup'
+    )
+    passed++
+  } finally {
+    req?.destroy()
+    if (exit === undefined && !spawnError) {
+      // The target has its own native deadman. Allow it to stop before killing
+      // only this runner's CLI if a broken parent nevertheless remains alive.
+      await Promise.race([exited, pause(6000)])
+      if (exit === undefined) {
+        child.kill()
+        await exited
+      }
+    }
+  }
+}
+
 try {
   verifyUpstream()
   installDependencies(scratch, baseEnv)
@@ -495,6 +631,8 @@ try {
     console.log(
       `Legacy adapter counterexample reproduced: 41 verified HTTP responses, ${peak} journal bytes > 4096`
     )
+  } else if (closedGuardOnly) {
+    await closedChannelReuse()
   } else {
     successful('default-success', { mode: 'healthy' })
     successful('custom-success', { mode: 'healthy', budget: 4096 })
@@ -528,6 +666,7 @@ try {
       throwExit: true
     })
     failed('terminal-end-zero', { mode: 'healthy', budget: 4096, fault: 'zero', faultOn: 'end' })
+    await closedChannelReuse()
     for (const invalid of ['0', '4095', '-1', '+4096', '1.5', '1e4', '9007199254740992', '4096x']) {
       const marker = join(scratch, 'must-not-launch.mjs')
       writeFileSync(marker, "throw Error('Target must not launch for invalid limit')\n")

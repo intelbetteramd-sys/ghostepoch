@@ -45,6 +45,8 @@ The budget bounds cooperating observer writes, not arbitrary deliberate file
 tampering by a trusted local application or application logs. No truncation or
 rotation hides lost events. A write failure that cannot carry its terminal
 record forces Node to exit nonzero, even if an application exit hook throws.
+A closed-descriptor guard also prevents a resumed target from writing records
+into an application file that reused the journal's descriptor after END.
 Forced termination of the parent can still leave its file behind; stronger
 interruption handling remains open. See [ADR 0001](adr/0001-isolated-event-journal.md)
 and the [bounded-storage policy](adr/0002-bounded-observation-journal.md).
