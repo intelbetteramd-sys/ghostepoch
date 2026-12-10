@@ -36,16 +36,16 @@ Every PR commit and the PR title must pass. Squash merges use the PR title as th
 
 ## Branch names
 
-Use `type/short-kebab-case`, at most 100 characters. Branch types are `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `test`.
+Use `type/<issue-number>-<short-kebab-case>`, at most 100 characters. Create or choose the GitHub Issue before creating a working branch. Branch types are `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `test`.
 
 ```text
-feat/probe-options
-fix/ge-101-event-channel
-ci/quality-gates
-docs/conventions
+feat/2-independent-app
+fix/1-event-channel
+ci/10-require-issue-number
+docs/10-branch-conventions
 ```
 
-An issue number is optional. Do not use personal names, spaces, uppercase, underscores or additional slash levels. `main` is reserved for the protected main branch. Dependabot-authored PRs may use GitHub's generated `dependabot/...` names; that exception does not apply to human PRs.
+The issue number is required: a positive integer without leading zeros. The description starts with a lowercase letter and continues in kebab-case. Reference the same issue in the PR body (`Refs #10` or `Closes #10`). CI validates the name format; the reviewer checks that the issue matches the work. Do not use personal names, spaces, uppercase, underscores or additional slash levels. `main` is reserved for the protected main branch. Dependabot-authored PRs may use GitHub's generated `dependabot/...` names; that exception does not apply to human PRs. Previously merged branches keep their historical names.
 
 ## Automated enforcement
 

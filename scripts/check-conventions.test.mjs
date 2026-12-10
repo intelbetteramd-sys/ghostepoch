@@ -13,7 +13,7 @@ test('the CLI validates the actual PR range, not just its latest commit', () => 
   const eventPath = join(work, 'event.json')
   const git = (...args) => execFileSync('git', args, { cwd: work, encoding: 'utf8' }).trim()
   try {
-    git('init', '-q', '--initial-branch=fix/policy-test')
+    git('init', '-q', '--initial-branch=fix/10-policy-test')
     const commit = (title) => {
       git(
         '-c',
@@ -38,7 +38,7 @@ test('the CLI validates the actual PR range, not just its latest commit', () => 
     const event = {
       pull_request: {
         base: { sha: base },
-        head: { sha: head, ref: 'fix/policy-test' },
+        head: { sha: head, ref: 'fix/10-policy-test' },
         title: 'fix: validate inputs',
         user: { login: 'contributor' }
       }
@@ -94,22 +94,30 @@ test('commit headers accept scopes and breaking markers, reject malformed or mul
     assert.ok(!validHeader(value), value)
 })
 
-test('branch names use a fixed type and kebab-case; bot exception cannot be used by a person', () => {
+test('working branches require a positive issue number and kebab-case; only bots get the exception', () => {
   for (const value of [
-    'feat/probe-options',
-    'fix/ge-101-event-channel',
-    'ci/quality-gates',
-    'docs/conventions'
+    'feat/2-probe-options',
+    'fix/1-event-channel',
+    'ci/10-quality-gates',
+    'docs/10-conventions'
   ])
     assert.ok(validBranch(value), value)
   for (const value of [
     'main',
-    'feature/test',
-    'fix/Uppercase',
-    'fix/has_underscore',
-    'fix/double--dash',
-    'fix/nested/name',
-    'fix/a\n'
+    'feat/probe-options',
+    'ci/quality-gates',
+    'feature/10-test',
+    'fix/0-invalid-issue',
+    'fix/01-leading-zero',
+    'fix/-1-negative-issue',
+    'fix/1.5-fractional-issue',
+    'fix/10',
+    'fix/10-',
+    'fix/10-Uppercase',
+    'fix/10-has_underscore',
+    'fix/10-double--dash',
+    'fix/10-nested/name',
+    'fix/10-a\n'
   ])
     assert.ok(!validBranch(value), value)
   assert.ok(validBranch('dependabot/npm_and_yarn/tooling-123', 'dependabot[bot]'))
@@ -118,7 +126,7 @@ test('branch names use a fixed type and kebab-case; bot exception cannot be used
 
 test('PRs validate every commit and title; a valid squash title does not hide bad commits', () => {
   const context = {
-    branchName: 'ci/quality-gates',
+    branchName: 'ci/10-quality-gates',
     title: 'ci: add checks',
     subjects: ['ci: add checks'],
     isPullRequest: true

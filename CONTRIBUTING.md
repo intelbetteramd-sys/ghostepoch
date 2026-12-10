@@ -33,7 +33,7 @@ On Windows use `target/release/ghostepoch.exe` and `.\target\release\ghostepoch.
 
 ## Pull requests and commits
 
-- Use a feature branch for substantial changes and keep commits focused.
+- Use a branch such as `feat/2-independent-app`, including the GitHub Issue number, and keep commits focused.
 - Use Conventional Commits, for example `fix(transport): reject truncated event records`.
 - Explain the concrete trigger, resulting behavior and validation. Add a regression that fails for the original bug.
 - Preserve `UNKNOWN` when evidence is ambiguous. Never turn missing observations into success.

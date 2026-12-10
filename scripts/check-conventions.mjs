@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url'
 
 const types = 'build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
 const header = new RegExp(`^(${types})(\\([a-z][a-z0-9-]*\\))?!?: \\S.*$`)
-const branch = /^(build|chore|ci|docs|feat|fix|perf|refactor|test)\/[a-z0-9]+(?:-[a-z0-9]+)*$/
+const branch =
+  /^(build|chore|ci|docs|feat|fix|perf|refactor|test)\/[1-9][0-9]*-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 
 export function validHeader(value) {
   return (
@@ -34,7 +35,9 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 export function check({ branchName, title, subjects, author = '', isPullRequest = false }) {
   const errors = []
   if (!(branchName === 'main' && !isPullRequest) && !validBranch(branchName, author)) {
-    errors.push(`Invalid branch name: ${JSON.stringify(branchName)}. Use type/short-kebab-case.`)
+    errors.push(
+      `Invalid branch name: ${JSON.stringify(branchName)}. Use type/issue-number-short-kebab-case.`
+    )
   }
   if (isPullRequest && !validHeader(title))
     errors.push('PR title must be a Conventional Commit header, at most 100 characters.')
