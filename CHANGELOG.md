@@ -16,6 +16,7 @@ Changes follow Semantic Versioning. No release has been published.
 ### Fixed
 
 - GE-101: application stdout no longer carries observer events. A separate synchronous event journal detects missing, corrupt and truncated observations.
+- Commit policy checks read raw headers so Git's display normalization cannot hide malformed whitespace or empty messages.
 
 ### Validation
 

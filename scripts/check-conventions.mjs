@@ -59,9 +59,13 @@ function main() {
       throw Error('Invalid commit range in event payload')
     commits = [`${base}..${head}`]
   }
-  const subjects = git('log', '--format=%s', ...commits)
-    .split('\n')
-    .filter(Boolean)
+  // %s normalizes whitespace. Check raw first lines so malformed headers
+  // cannot pass merely because Git prettified them for display.
+  const messages = execFileSync('git', ['log', '-z', '--format=%B', ...commits], {
+    encoding: 'utf8'
+  }).split('\0')
+  if (messages.at(-1) === '') messages.pop()
+  const subjects = messages.map((message) => message.split('\n', 1)[0])
   const errors = check({
     branchName,
     title: pr?.title,

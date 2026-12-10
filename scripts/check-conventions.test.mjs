@@ -25,6 +25,8 @@ test('the CLI validates the actual PR range, not just its latest commit', () => 
         'commit',
         '-q',
         '--allow-empty',
+        '--allow-empty-message',
+        '--cleanup=verbatim',
         '-m',
         title
       )
@@ -58,6 +60,14 @@ test('the CLI validates the actual PR range, not just its latest commit', () => 
     assert.equal(run().status, 1)
     event.pull_request.head.sha = 'HEAD; echo untrusted-input'
     assert.ok(run().stderr.includes('Invalid commit range'))
+    event.pull_request.base.sha = head
+    event.pull_request.head.sha = commit('fix: preserve whitespace ')
+    event.pull_request.title = 'fix: preserve raw headers'
+    assert.equal(run().status, 1, 'Git pretty-printed subjects must not hide trailing whitespace')
+    event.pull_request.head.sha = commit('')
+    assert.equal(run().status, 1, 'An empty commit message must not disappear from the range')
+    event.pull_request.head.sha = commit('\nfix: hide a leading blank line')
+    assert.equal(run().status, 1, 'A leading blank line must not be normalized away')
   } finally {
     rmSync(work, { recursive: true, force: true, maxRetries: 3 })
   }
