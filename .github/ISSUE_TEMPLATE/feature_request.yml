@@ -1,0 +1,23 @@
+name: Feature proposal
+description: Explain a concrete debugging problem and a proposed improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What real application or debugging task is blocked?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior and alternatives
+      description: Include the smallest useful change and how it could be validated without false positives.
+    validations:
+      required: true
+  - type: textarea
+    id: contribution
+    attributes:
+      label: Reproduction or contribution
+      description: Can you share a fixture, compatibility result or implementation?

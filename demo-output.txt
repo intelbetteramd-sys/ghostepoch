@@ -1,0 +1,25 @@
+Ghostepoch  /  Node HTTP + hot-hook 1.1.0   |   price 10 -> 15
+
+[stock] Same cleanup, same directory with a space
+  BASELINE    #1 GET /version  g0  src/app.js:26 handler()
+  RELOADED    #4 GET /version  g0 -> g1  src/app.js:26 handler()
+  STALE       #5 GET /quote  g0 answered, g1 active at arrival  src/app.js:7 quote()
+  STALE       #6 GET /quote  g0 answered, g1 active at arrival  src/app.js:7 quote()
+  STALE       #7 GET /quote  g0 answered, g1 active at arrival  src/app.js:7 quote()
+  IN FLIGHT   #3 GET /slow  began on g0, finished on g0 after reload
+  HTTP client   /version price=15   /quote price=10, price=10, price=10   /slow price=10
+  Cleanup       dispose calls = 0
+  Summary      3 stale / 3 checked   |   1 in flight   |   0 incomplete
+
+[patched] Same cleanup, same directory with a space
+  BASELINE    #1 GET /version  g0  src/app.js:26 handler()
+  RELOADED    #4 GET /version  g0 -> g1  src/app.js:26 handler()
+  CURRENT     #5 GET /quote  g1  src/app.js:7 quote()
+  CURRENT     #6 GET /quote  g1  src/app.js:7 quote()
+  CURRENT     #7 GET /quote  g1  src/app.js:7 quote()
+  IN FLIGHT   #3 GET /slow  began on g0, finished on g0 after reload
+  HTTP client   /version price=15   /quote price=15, price=15, price=15   /slow price=10
+  Cleanup       dispose calls = 1
+  Summary      0 stale / 3 checked   |   1 in flight   |   0 incomplete
+
+PASS   stale responses 3/3 -> 0/3. Both pre-reload requests excluded.

@@ -1,0 +1,21 @@
+# Changelog
+
+Changes follow Semantic Versioning. No release has been published.
+
+## [Unreleased]
+
+### Added
+
+- Rust CLI with `demo` and `run --probe`, backed by an embedded Node hot-hook adapter.
+- Per-request `STALE`, `CURRENT`, `IN FLIGHT` and `UNKNOWN` evidence using script identity and module revisions.
+- Real HTTP/HMR comparison of stock hot-hook 1.1.0 and an isolated dispose-path fix.
+- Transport regressions covering spoofed, partial, split and binary application logs, corrupt records and abrupt exits.
+- Contribution guidelines, architecture decisions, issue templates and cross-platform CI configuration.
+
+### Fixed
+
+- GE-101: application stdout no longer carries observer events. A separate synchronous event journal detects missing, corrupt and truncated observations.
+
+### Validation
+
+- Native Windows x64 build and real hot-hook demo verified with Node 24.22.3. Current CI results are available in the repository's Actions tab.

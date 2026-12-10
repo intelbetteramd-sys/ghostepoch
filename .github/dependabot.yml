@@ -1,0 +1,36 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      rust-dependencies:
+        patterns: ['*']
+    commit-message:
+      prefix: chore(deps)
+  - package-ecosystem: npm
+    directory: /example
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    # hot-hook is intentionally pinned as the reproduction target. Updating it
+    # requires revalidating stock/patched controls and the upstream diagnosis.
+    ignore:
+      - dependency-name: hot-hook
+    groups:
+      example-dependencies:
+        patterns: ['*']
+    commit-message:
+      prefix: chore(deps)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci(deps)

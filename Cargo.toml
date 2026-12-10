@@ -1,0 +1,15 @@
+[package]
+name = "ghostepoch"
+version = "0.0.1"
+edition = "2021"
+description = "Catch new HTTP requests answered by old code after a Node.js hot reload"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/intelbetteramd-sys/ghostepoch"
+readme = "README.md"
+keywords = ["hmr", "nodejs", "debugging", "http", "cli"]
+categories = ["command-line-utilities", "development-tools::debugging"]
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
