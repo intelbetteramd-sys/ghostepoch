@@ -1,0 +1,38 @@
+name: Dependency audit
+
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.lock, example/package-lock.json, .github/workflows/security.yml]
+  pull_request:
+    paths: [Cargo.lock, example/package-lock.json, .github/workflows/security.yml]
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: RustSec and npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Audit Rust dependencies
+        run: |
+          cargo install cargo-audit --locked --version 0.23.0
+          cargo audit --deny warnings
+      - name: Audit example dependencies
+        working-directory: example
+        run: npm audit --audit-level=low

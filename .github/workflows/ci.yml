@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: '24'
+            quality: true
+          - os: ubuntu-latest
+            node: '24.11.1'
+          - os: windows-latest
+            node: '24'
+          - os: macos-latest
+            node: '24'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: example/package-lock.json
+      - name: Toolchain and versions
+        run: |
+          rustup show
+          rustc -Vv
+          node --version
+          npm --version
+      - name: Formatting and Clippy
+        if: matrix.quality
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+      - name: Unit tests and release build
+        run: |
+          cargo test --locked
+          cargo build --locked --release
+      - name: Install pinned example dependencies
+        run: npm ci --prefix example --ignore-scripts --no-audit --no-fund
+      - name: Real HMR and transport regressions
+        run: |
+          bin=target/release/ghostepoch
+          if [[ "$RUNNER_OS" == Windows ]]; then bin="$bin.exe"; fi
+          node scripts/repro-stdout.mjs "$bin"
+          node scripts/test-transport.mjs "$bin"
+          "$bin" demo
+          node example/repro.mjs
+      - name: Windows clean-install and Unicode-path check
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/Check-Windows.ps1 -BinaryPath target/release/ghostepoch.exe
+
+  required:
+    name: CI required
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require the complete matrix
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: test "$RESULT" = success
