@@ -8,25 +8,83 @@ import { getCallSites } from 'node:util'
 const servers = new WeakMap()
 let nextServer = 0
 let requestId = 0
-const channel = openSync(process.env.GHOSTEPOCH_CHANNEL, 'a')
+const channelPath = process.env.GHOSTEPOCH_CHANNEL
+const configuredLimit = process.env.GHOSTEPOCH_JOURNAL_LIMIT
 // Keep the channel out of the environment inherited by other processes.
 delete process.env.GHOSTEPOCH_CHANNEL
+delete process.env.GHOSTEPOCH_JOURNAL_LIMIT
+const limit = Number(configuredLimit)
+if (!/^[0-9]+$/.test(configuredLimit ?? '') || !Number.isSafeInteger(limit) || limit < 4096) {
+  throw Error('Invalid Ghostepoch journal limit')
+}
+const channel = openSync(channelPath, 'a')
+const terminate = process.exit.bind(process)
+const reserve = 128
+const maxRecord = 65536
+let used = 0
 let sequence = 0
-const record = (data) => {
-  const bytes = Buffer.from(JSON.stringify(data) + '\n')
+let failed = false
+const write = (bytes) => {
   let offset = 0
   while (offset < bytes.length) {
     const size = writeSync(channel, bytes, offset, bytes.length - offset)
-    if (size === 0) throw Error('Ghostepoch observation channel stopped accepting data')
+    if (!Number.isInteger(size) || size <= 0 || size > bytes.length - offset) {
+      throw Error('Invalid observation channel write')
+    }
     offset += size
+    used += size
   }
 }
-record({ transport: 'ready', version: 1 })
-const send = (payload) => record({ transport: 'event', sequence: ++sequence, payload })
+const writeFailed = () => {
+  failed = true
+  // An application may catch uncaughtException. If the private channel itself
+  // cannot carry failure, force a non-success exit of this target process.
+  try {
+    writeSync(2, 'ghostepoch observer: cannot write observation channel\n')
+  } catch {}
+  // A throwing application exit hook can interrupt process.exit before its
+  // final native exit. A second call skips those already-entered hooks.
+  try {
+    terminate(2)
+  } finally {
+    terminate(2)
+  }
+}
+const fail = (reason) => {
+  if (failed) return false
+  failed = true
+  const bytes = Buffer.from(JSON.stringify({ transport: 'failure', sequence, reason }) + '\n')
+  try {
+    if (bytes.length > reserve || bytes.length > limit - used) throw Error('No failure reserve')
+    write(bytes)
+  } catch {
+    writeFailed()
+  }
+  return false
+}
+const record = (data, terminal = false) => {
+  if (failed) return false
+  const bytes = Buffer.from(JSON.stringify(data) + '\n')
+  if (bytes.length > maxRecord) return fail('record')
+  if (bytes.length > limit - used - (terminal ? 0 : reserve)) return fail('limit')
+  try {
+    write(bytes)
+  } catch {
+    writeFailed()
+  }
+  return true
+}
+const send = (payload) => {
+  const next = sequence + 1
+  if (record({ transport: 'event', sequence: next, payload })) sequence = next
+}
 process.once('exit', () => {
-  record({ transport: 'end', sequence })
-  closeSync(channel)
+  if (!failed) record({ transport: 'end', sequence }, true)
+  try {
+    closeSync(channel)
+  } catch {}
 })
+record({ transport: 'ready', version: 1 })
 
 function frame(site, mapped) {
   try {
@@ -55,6 +113,7 @@ function frame(site, mapped) {
 }
 
 subscribe('http.server.request.start', ({ request, response, server }) => {
+  if (failed) return
   if (!servers.has(server)) servers.set(server, ++nextServer)
   const id = ++requestId
   send({

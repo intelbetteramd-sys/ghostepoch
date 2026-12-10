@@ -25,9 +25,29 @@ An old request completing after reload remains `IN FLIGHT`. A writer from anothe
 
 The parent exclusively creates a temporary file before spawning Node. Node opens it for append and synchronously emits newline-delimited UTF-8 JSON records. A ready marker declares protocol version 1; each event has a consecutive sequence number; the exit hook writes an end marker with the final count. No application output is parsed.
 
-The parent polls every 10 ms, retaining incomplete records across reads. Records are limited to 64 KiB. It waits for the child, performs a final drain and requires a complete transport before reporting success. Invalid records kill and reap the child. Handles close before file removal. The parent owns cleanup through RAII, including startup and parsing errors.
+The adapter admits whole records within a 64 MiB total journal budget by default,
+configurable with `run --probe /path --journal-limit-bytes N entry [args...]`.
+Its 64 KiB record limit includes the wire newline. Ready/events leave 128 bytes
+for a terminal end or failure record; event sequence numbers commit only after
+complete writes. Exhaustion emits a terminal failure with the last sequence.
+The legacy Rust reader's per-record limit excludes the newline; the cooperating
+writer uses the stricter wire bound.
 
-This is a trusted local process protocol, not an isolation boundary. The total journal grows until the process exits, and forced termination of the parent can leave it behind. Performance and stronger interruption handling are open work. See [ADR 0001](adr/0001-isolated-event-journal.md).
+The parent retains partial records and reads at most 256 KiB from a captured EOF
+per drain, checking child status between batches. It sleeps 10 ms when caught
+up, then fully drains after child exit and requires complete protocol validation
+before reporting success. Failure poisons completion and returns operational
+exit 2 without a successful Summary. Invalid, oversized or truncated data also
+fails explicitly. The parent kills and reaps only its owned target before
+closing and removing its journal, including handled failures through RAII.
+
+The budget bounds cooperating observer writes, not arbitrary deliberate file
+tampering by a trusted local application or application logs. No truncation or
+rotation hides lost events. A write failure that cannot carry its terminal
+record forces Node to exit nonzero, even if an application exit hook throws.
+Forced termination of the parent can still leave its file behind; stronger
+interruption handling remains open. See [ADR 0001](adr/0001-isolated-event-journal.md)
+and the [bounded-storage policy](adr/0002-bounded-observation-journal.md).
 
 ## Demo controls
 

@@ -72,6 +72,16 @@ Use a local Node HTTP/1 app that already has `hot-hook` installed with its bound
 
 Replace `/version` with a GET route that reliably returns a response directly from the currently selected version of the **same module** as the route under investigation. The route name is configurable. The app needs no Ghostepoch imports.
 
+Each run has a **64 MiB observation-journal budget** by default. To choose a larger budget, place `--journal-limit-bytes N` before the entry script; this example allows 256 MiB:
+
+```sh
+/path/to/ghostepoch run --probe /version --journal-limit-bytes 268435456 src/index.js
+```
+
+`N` must contain only decimal ASCII digits and be between `4096` and `9007199254740991`, inclusive. Leading zeros are accepted; `0` does not disable the limit. Arguments after the entry script are passed to the application unchanged. The budget covers journal records, including framing and control records; it does not limit application stdout/stderr or store response bodies.
+
+If the next observation cannot fit, Ghostepoch reports `observation journal limit reached (N bytes)`, exits **2**, stops and reaps its own Node target, and removes its journal. Earlier findings are partial evidence; there is no successful `Summary`. Reduce traffic or choose an explicit larger budget and start a fresh run. The journal is never silently truncated, rotated or resumed. See the [bounded-journal decision](docs/adr/0002-bounded-observation-journal.md) for record limits and failure handling.
+
 1. Request the probe and the route to test.
 2. Edit the module. Request the probe again until the new response and `RELOADED` appear.
 3. Request the suspect route. Read the result and the call site. A line points to the version that sent the response. The file on disk may already have changed.
@@ -83,9 +93,9 @@ The small Node adapter uses [http.server.request.start](https://nodejs.org/docs/
 - `STALE` means an older observed script sent the body after a successful probe of a newer one. Intentional coexistence is possible. The result alone cannot identify a leaked subscription or its registration site.
 - `CURRENT` means the observed writer matches the active revision at arrival. `IN FLIGHT` means the request had started on the older version. `UNKNOWN` marks an unverified result.
 - This is a narrow development prototype for one process, a single direct response writer, and one probed module per server. A probe cannot establish the global state of every route. Streaming, framework-level response helpers, other runtimes and worker processes are outside this test. A cached probe can hide a reload.
-- Events use a separate temporary journal with synchronous writes, sequence numbers and start/end markers. Application stdout and stderr are inherited without parsing or rewriting. Missing or corrupt records fail explicitly. Normal and handled-error exits remove the journal after Node exits; forcefully terminating the CLI can leave it behind. See the [architecture](docs/ARCHITECTURE.md) and [transport decision](docs/adr/0001-isolated-event-journal.md).
-- This is a trusted local development tool. Paths and routes are displayed without query strings; response bodies are not recorded. Journal disk usage grows with requests until the run ends. An [initial independent-server benchmark](docs/benchmarks/README.md) records startup, HTTP cost and a 60-second load run; it does not establish performance on large applications or long development sessions. The CLI does not use heap snapshots, coverage counters, a debugger port or a cloud service.
-- For a normally exiting target, `run` returns 0 for a complete comparison without detected stale replies, 1 for stale replies, 2 for operational errors, 3 for incomplete observations. Interrupting a long-running server is outside this exit-code contract. `demo` returns 0 only when both expected scenarios pass.
+- Events use a separate temporary journal with synchronous writes, sequence numbers and start/end markers. Application stdout and stderr are inherited without parsing or rewriting. Missing or corrupt records fail explicitly. Observer writes obey the configured byte budget; an encoded record larger than 64 KiB also fails explicitly. Normal and handled-error exits remove the journal after Node exits; forcefully terminating the CLI can leave it behind. See the [architecture](docs/ARCHITECTURE.md), [transport decision](docs/adr/0001-isolated-event-journal.md) and [budget policy](docs/adr/0002-bounded-observation-journal.md).
+- This is a trusted local development tool. Paths and routes are displayed without query strings; response bodies are not recorded. Journal storage grows with requests until normal exit or an explicit budget failure. The cap governs cooperating observer writes, not an application deliberately modifying its journal. An [initial independent-server benchmark](docs/benchmarks/README.md) records startup, HTTP cost and a 60-second load run of the earlier uncapped engine; it does not establish performance on large applications or long development sessions. The CLI does not use heap snapshots, coverage counters, a debugger port or a cloud service.
+- For a normally exiting target, `run` returns 0 for a complete comparison without detected stale replies, 1 for stale replies, 2 for operational errors, 3 for incomplete observations. Journal-budget or record-size exhaustion is an operational error with exit 2, even if stale or incomplete findings were printed earlier. Interrupting a long-running server is outside this exit-code contract. `demo` returns 0 only when both expected scenarios pass.
 
 ## Verify
 
@@ -100,6 +110,7 @@ cargo test --locked
 cargo build --locked --release
 node scripts/repro-stdout.mjs target/release/ghostepoch
 node scripts/test-transport.mjs target/release/ghostepoch
+node scripts/test-journal-limit.mjs target/release/ghostepoch
 node scripts/test-external-h3.mjs target/release/ghostepoch
 node scripts/test-external-axiom.mjs target/release/ghostepoch
 ./target/release/ghostepoch demo

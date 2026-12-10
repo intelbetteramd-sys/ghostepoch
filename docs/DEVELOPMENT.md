@@ -10,6 +10,13 @@ Protected branches are [available for public repositories on GitHub Free](https:
 
 ## CI scope and cost
 
+Every matrix entry runs `scripts/test-journal-limit.mjs`: real HTTP budget
+exhaustion, old in-flight traffic, exact byte/wire boundaries, partial and
+terminal write failures, argument validation and owned-process/file cleanup.
+Its syscall trace observes actual journal writes without synthesizing events.
+The optional `--legacy-control` run requires the pinned historical Git object;
+ordinary CI has no history dependency.
+
 Every matrix entry runs the [overhead benchmark's smoke profile](benchmarks/README.md)
 to verify HTTP/HMR correctness, complete event counts and cleanup. Full load
 measurements run manually with recorded hardware and methodology; CI enforces

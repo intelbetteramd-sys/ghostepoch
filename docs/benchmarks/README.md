@@ -21,6 +21,14 @@ three minutes plus dependency installation and setup. Existing report files
 are never overwritten. The default destination is a unique JSON file under
 `artifacts/`, excluded from Git. Publishing a report is a separate manual step.
 
+The current engine defaults to a 64 MiB journal budget. A full profile can hit
+that budget on a faster workload; that is an explicit operational failure, not
+a partial successful benchmark. To measure a longer run with an explicit larger
+budget, pass `--journal-limit-bytes 268435456` to this script. It forwards the
+option before the observed target's entry and records the choice in JSON.
+The benchmark's own 512 MiB guard still applies. Without this option it uses
+the supplied binary's default, including in CI smoke checks.
+
 For a correctness check, rather than a performance result:
 
 ```sh
@@ -90,7 +98,9 @@ end marker written at process exit. The benchmark has a 512 MiB journal guard,
 two-million-samples-per-window guard, HTTP timeouts and a target deadline. A
 limit, HTTP mismatch, missing event, incomplete comparison or failed exit fails
 the run without writing a successful report. These guards are properties of
-the benchmark; the CLI itself still has no journal size limit or rotation.
+the benchmark. The current CLI additionally enforces its configured journal
+budget, described in [ADR 0002](../adr/0002-bounded-observation-journal.md), and
+has no rotation.
 
 The client, target, observer and log files share a machine and its filesystem.
 Client CPU, OS cache, background activity, antivirus, power and thermal state
@@ -145,17 +155,17 @@ invariants and all metrics for the ten shorter runs.
 
 ## Transport conclusion
 
-The journal grows with request count and is not reclaimed while the process
-runs. The sustained window added about 27.44 MiB in one minute. At that specific
+The historical uncapped engine measured here grew its journal with request
+count without reclaiming it. The sustained window added about 27.44 MiB in one minute. At that specific
 measured rate, an hour would project to about 1.61 GiB; this is arithmetic, not
 an hour-long measurement. Bytes/request depend on path lengths, script identity
 and counter widths, so 314.63 is not a universal event-size contract.
 
-A bounded storage policy is needed before recommending long development runs.
-It must fail explicitly or rotate with an acknowledgement protocol; silently
-truncating the active journal would invalidate cursor/sequence evidence. The
-benchmark's guard does not solve this product limitation. The existing journal
-remains unchanged by this measurement work.
+The resulting [bounded policy](../adr/0002-bounded-observation-journal.md) now
+fails explicitly at a configured limit. It does not silently truncate the
+active journal or claim unlimited session duration. Rotation would still need
+an acknowledgement protocol. The raw report above remains immutable historical
+evidence for the engine and source hashes it records.
 
 The 60-second run completed with a correct final comparison and about 110 ms
 normal shutdown. That does not isolate a polling bottleneck or prove Rust kept
