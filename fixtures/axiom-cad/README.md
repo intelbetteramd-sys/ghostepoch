@@ -3,8 +3,9 @@
 This fixture exercises the actual development HTTP server from
 [wieslawsoltes/AxiomCAD at 817b75edfd330cb4346d941528928b7ef0c46eef](https://github.com/wieslawsoltes/AxiomCAD/tree/817b75edfd330cb4346d941528928b7ef0c46eef).
 Its asynchronous file handler directly calls `res.end(bytes)` at `serve.mjs:30`.
-The original [server](upstream/serve.mjs) and [MIT license](upstream/LICENSE) are
-preserved verbatim. This tests that server component with synthetic files, not
+The original [server](upstream/serve.mjs), [HTML entry page](upstream/index.html)
+and [MIT license](upstream/LICENSE) are preserved verbatim. This tests that
+server component serving its original HTML and one generated file, not
 the CAD interface, renderer, full application build or a production deployment.
 
 AxiomCAD does **not** use hot-hook upstream. This fixture adds an explicit dev
@@ -39,22 +40,23 @@ edit the vendored files, installed hot-hook, detector or original project.
   synthesized. Ghostepoch's own adapter observes the real `end()` call.
 - A private test manifest declares `./serve.mjs` a hot-hook boundary. No other
   runtime dependency is needed; the fixture pins and audits hot-hook 1.1.0.
-- The driver generates `index.html`, `asset.js` and a 1 MiB `large.html` filled
-  with ASCII `A`. It does not redistribute the upstream UI or claim to test it.
+- The server serves its original `index.html` from upstream. The driver also
+  generates a 1 MiB `large.html` filled with ASCII `A`. Browser JavaScript,
+  stylesheets and other CAD assets are not loaded or executed by this test.
 - `GET /index.html` is the probe: the real handler directly sends a successful
   body from the same module as both other paths. Independent HTTP assertions
   check every body and the `Cache-Control` header; the detector reads neither.
 
 Request order in **each** fresh process:
 
-1. Probe `/index.html`: body `AxiomCAD fixture\n`, header `no-store` (baseline).
+1. Probe `/index.html`: original HTML bytes and MIME type, header `no-store` (baseline).
 2. Begin `/large.html` and select the old module. A request-local driver barrier
    holds dispatch before the real handler runs. This explicit scheduling device
    makes overlap deterministic without altering the upstream handler; it is
    not an upstream latency feature or a retained reference used for new requests.
 3. Edit the real module's header literal from `no-store` to `no-cache`. Poll the
    probe until the actual response header changes; hot-hook performs the reload.
-4. Send three new `/asset.js` requests and assert the unchanged body and new header.
+4. Send three new `/` requests and assert the original HTML bytes and new header.
    Assert the old response has not finished yet.
 5. Release the old request. Assert its **old** header, complete 1 MiB length and
    SHA-256 body digest. The request arrived before reload and its writer is old;
@@ -67,9 +69,8 @@ false stale/unknown results, missing observations or a body mismatch.
 
 ## Recorded results and limits
 
-The [actual sanitized Windows transcript](results/windows-node24.txt), recorded
-on 2026-12-10, records
-Node 24.22.3 and a native Windows x64 Ghostepoch build. Both controls exit 0.
+The [actual sanitized Windows transcript](results/windows-node24.txt) was recorded
+on 2026-12-10 with Node 24.22.3 and a native Windows x64 Ghostepoch build. Both controls exit 0.
 The observed run has `CURRENT 3`, `IN FLIGHT 1`, `STALE 0`, `UNKNOWN 0`, with the
 actual writer at `serve.mjs:30`. CI runs the same fixture on Linux, Windows and
 macOS, including the minimum Node 24.11.1 on Linux.
@@ -92,6 +93,7 @@ SHA-256, enforced by the runner before any adaptation:
 
 ```text
 45924220def768afc9e73be6dc0356fa02138ab0a374eb2a0677556c6155218b  serve.mjs
+289213cff05b67995a56a56557bbe33ca05efb8256c5a413c2a045f5515a74aa  index.html
 4bda6b852000c8561f953baa19785337d6114f51d7d17ffab669ab1b90d4e932  LICENSE
 ```
 

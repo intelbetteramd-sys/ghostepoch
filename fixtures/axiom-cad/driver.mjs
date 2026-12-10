@@ -38,13 +38,15 @@ let code = 0
 try {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
   const origin = `http://127.0.0.1:${server.address().port}`
-  const request = async (path, expected) => {
+  const expected = await readFile('index.html')
+  const request = async (path) => {
     const res = await fetch(origin + path, { signal: AbortSignal.timeout(3000) })
     assert.equal(res.status, 200)
-    assert.equal(await res.text(), expected)
+    assert.equal(res.headers.get('content-type'), 'text/html; charset=utf-8')
+    assert.deepEqual(Buffer.from(await res.arrayBuffer()), expected)
     return res.headers.get('cache-control')
   }
-  assert.equal(await request('/index.html', 'AxiomCAD fixture\n'), 'no-store')
+  assert.equal(await request('/index.html'), 'no-store')
   oldResponse = new Promise((resolve, reject) => {
     slowRequest = get(`${origin}/large.html`, { agent: false }, (res) => {
       res.pause()
@@ -64,14 +66,14 @@ try {
   let current
   for (let i = 0; i < 100; i++) {
     await pause(75)
-    current = await request('/index.html', 'AxiomCAD fixture\n')
+    current = await request('/index.html')
     if (current === 'no-cache') break
     assert.equal(current, 'no-store')
     if (i === 20) await writeFile('serve.mjs', changed)
   }
   assert.equal(current, 'no-cache', 'Actual HTTP header did not reload')
   for (let i = 0; i < 3; i++) {
-    assert.equal(await request('/asset.js', '// fixture asset\n'), 'no-cache')
+    assert.equal(await request('/'), 'no-cache')
   }
   assert.equal(largeFinished, false, 'Large response finished before new-code requests')
   releaseOld()

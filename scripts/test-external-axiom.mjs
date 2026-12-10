@@ -27,6 +27,7 @@ console.log(
 console.log('Upstream 817b75edfd330cb4346d941528928b7ef0c46eef / hot-hook 1.1.0')
 for (const [file, hash] of Object.entries({
   'serve.mjs': '45924220def768afc9e73be6dc0356fa02138ab0a374eb2a0677556c6155218b',
+  'index.html': '289213cff05b67995a56a56557bbe33ca05efb8256c5a413c2a045f5515a74aa',
   LICENSE: '4bda6b852000c8561f953baa19785337d6114f51d7d17ffab669ab1b90d4e932'
 })) {
   assert.equal(
@@ -87,8 +88,7 @@ try {
     const adapted = original.replace(listen[0], 'export { server };').replace(signals[0], '')
     assert.equal(adapted.split('server.on(')[0], original.split('server.on(')[0])
     writeFileSync(join(work, 'serve.mjs'), adapted)
-    writeFileSync(join(work, 'index.html'), 'AxiomCAD fixture\n')
-    writeFileSync(join(work, 'asset.js'), '// fixture asset\n')
+    copyFileSync(join(fixture, 'upstream/index.html'), join(work, 'index.html'))
     writeFileSync(join(work, 'large.html'), Buffer.alloc(1024 * 1024, 65))
     const result = spawnSync(
       observed ? bin : process.execPath,
@@ -105,8 +105,7 @@ try {
       assert.match(result.stdout, /^\s*BASELINE\s+.*serve\.mjs:30 /m)
       assert.match(result.stdout, /^\s*RELOADED\s+.*serve\.mjs:30 /m)
       assert.equal(
-        (result.stdout.match(/^\s*CURRENT\s+#\d+ GET \/asset\.js\s+g\d+\s+serve\.mjs:30 /gm) ?? [])
-          .length,
+        (result.stdout.match(/^\s*CURRENT\s+#\d+ GET \/\s+g\d+\s+serve\.mjs:30 /gm) ?? []).length,
         3
       )
       assert.equal(
