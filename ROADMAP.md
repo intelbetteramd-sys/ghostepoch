@@ -9,7 +9,7 @@ Ghostepoch is **Experimental / Early Development**. These are milestones and acc
 - [x] Demonstrate stock and patched hot-hook behavior with independently checked HTTP bodies.
 - [x] Isolate observation events from application stdout/stderr (GE-101).
 - [x] Verify the native Windows build and clean-install demo.
-- [ ] Validate an independent application with a direct HTTP writer; document setup changes and false positives.
+- [x] Validate an independent project's direct HTTP writer: AxiomCAD's dev server with an explicitly added hot-hook integration; document adaptations, in-flight scheduling and results.
 - [x] Verify that an independent H3 application with a response helper reports unsupported writer evidence without false comparable results.
 - [x] Confirm the CI matrix across Windows, Linux, macOS and the supported Node 24 range.
 

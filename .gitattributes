@@ -9,3 +9,4 @@
 # Unified diffs use a single space to represent blank context lines.
 *.patch whitespace=-blank-at-eol
 fixtures/tracking-pixel-server/upstream/** linguist-vendored
+fixtures/axiom-cad/upstream/** linguist-vendored

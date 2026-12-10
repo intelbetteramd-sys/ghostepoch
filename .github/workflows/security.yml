@@ -42,3 +42,5 @@ jobs:
         run: |
           npm audit --prefix fixtures/tracking-pixel-server/hot-hook-0.4.0 --audit-level=low
           npm audit --prefix fixtures/tracking-pixel-server/hot-hook-1.1.0 --audit-level=low
+      - name: Audit external AxiomCAD fixture dependencies
+        run: npm audit --prefix fixtures/axiom-cad --audit-level=low

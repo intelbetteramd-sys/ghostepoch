@@ -1,0 +1,12 @@
+AxiomCAD integration / win32 x64 / Node 24.22.3
+Upstream 817b75edfd330cb4346d941528928b7ef0c46eef / hot-hook 1.1.0
+PASS external AxiomCAD / node-only: HTTP reload, intact gated old 1 MiB response, exit 0
+PASS external AxiomCAD / observed: HTTP reload, intact gated old 1 MiB response, exit 0
+  BASELINE    #1 GET /index.html  g0  serve.mjs:30 <anonymous>()
+  RELOADED    #3 GET /index.html  g0 -> g1  serve.mjs:30 <anonymous>()
+  CURRENT     #4 GET /asset.js  g1  serve.mjs:30 <anonymous>()
+  CURRENT     #5 GET /asset.js  g1  serve.mjs:30 <anonymous>()
+  CURRENT     #6 GET /asset.js  g1  serve.mjs:30 <anonymous>()
+  IN FLIGHT   #2 GET /large.html  began on g0, finished on g0 after reload
+  Summary      0 stale / 3 checked   |   1 in flight   |   0 incomplete
+External AxiomCAD regression: 2 checks passed

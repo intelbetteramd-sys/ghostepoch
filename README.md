@@ -101,6 +101,7 @@ cargo build --locked --release
 node scripts/repro-stdout.mjs target/release/ghostepoch
 node scripts/test-transport.mjs target/release/ghostepoch
 node scripts/test-external-h3.mjs target/release/ghostepoch
+node scripts/test-external-axiom.mjs target/release/ghostepoch
 ./target/release/ghostepoch demo
 ```
 
@@ -128,12 +129,13 @@ These are complementary techniques. Ghostepoch does not identify every retained 
 | Local verification | Windows x64, Node 24.22.3, native Rust build; earlier prototype tested on Linux x64 |
 | Verified CI | Linux x64, Windows x64 (MSVC), macOS arm64 with Node 24.22.3; Linux also with Node 24.11.1 ([run](https://github.com/intelbetteramd-sys/ghostepoch/actions/runs/48530224835)) |
 | TypeScript | [Controlled upstream example](UPSTREAM.md); [external H3 application](fixtures/tracking-pixel-server/README.md) correctly reports UNKNOWN; no general framework compatibility claim |
+| Independent direct writer | [AxiomCAD dev-server fixture](fixtures/axiom-cad/README.md): actual file handler, explicitly added hot-hook integration; 3 CURRENT, 1 IN FLIGHT, no false STALE or UNKNOWN |
 
 Workers, Express/Fastify response helpers, HTTP/2 and other runtimes remain unverified. Read the limitations above before interpreting a finding.
 
 ## Roadmap and contributing
 
-Follow the [public roadmap](ROADMAP.md) and [issues](https://github.com/intelbetteramd-sys/ghostepoch/issues). The next priorities are an independent integration, transport lifecycle hardening and measured overhead. More adapters and a GUI are not current commitments.
+Follow the [public roadmap](ROADMAP.md) and [issues](https://github.com/intelbetteramd-sys/ghostepoch/issues). The next priorities are transport lifecycle hardening, measured overhead and further independent integrations. More adapters and a GUI are not current commitments.
 
 Small reproductions, compatibility reports, tests and documentation improvements are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md) and [security reporting policy](SECURITY.md). If this helps you diagnose a reload bug, a reproducible report is especially useful; a star helps others find the project.
 

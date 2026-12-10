@@ -10,6 +10,12 @@ Protected branches are [available for public repositories on GitHub Free](https:
 
 ## CI scope and cost
 
+The [AxiomCAD direct-writer integration](../fixtures/axiom-cad/README.md) also
+runs in every matrix entry, with Node-only and observed controls. It asserts a
+real header reload, three CURRENT responses, an explicitly scheduled old
+IN FLIGHT response and no false STALE or UNKNOWN results. Its pinned source
+hashes and MIT notice are preserved; its lockfile is included in dependency audits.
+
 The CI matrix builds and tests Linux, Windows and macOS with current Node 24, plus Linux with the minimum Node 24.11.1. Formatting and Clippy run once. Every matrix entry runs unit tests, transport regressions, the real HMR demo and the independent Node-only control, plus an [external H3 application fixture](../fixtures/tracking-pixel-server/README.md) that must remain explicit about unsupported writers. Windows additionally checks a clean install in a path containing spaces and Cyrillic characters.
 
 Dependency audits run for lockfile changes and weekly using RustSec and npm audit. Dependabot groups weekly updates. hot-hook stays pinned to 1.1.0 because it is the reproduction target; changing it requires revalidating the controls. Vulnerability alerts remain relevant even for intentionally pinned dependencies.

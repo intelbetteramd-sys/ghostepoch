@@ -46,6 +46,7 @@ jobs:
             example/package-lock.json
             fixtures/tracking-pixel-server/hot-hook-0.4.0/package-lock.json
             fixtures/tracking-pixel-server/hot-hook-1.1.0/package-lock.json
+            fixtures/axiom-cad/package-lock.json
       - name: Toolchain and versions
         run: |
           rustup show
@@ -70,6 +71,7 @@ jobs:
           node scripts/repro-stdout.mjs "$bin"
           node scripts/test-transport.mjs "$bin"
           node scripts/test-external-h3.mjs "$bin"
+          node scripts/test-external-axiom.mjs "$bin"
           "$bin" demo
           node example/repro.mjs
       - name: Windows clean-install and Unicode-path check

@@ -1,0 +1,14 @@
+{
+  "name": "ghostepoch-external-axiom-cad",
+  "private": true,
+  "type": "module",
+  "license": "MIT OR Apache-2.0",
+  "hotHook": {
+    "boundaries": [
+      "./serve.mjs"
+    ]
+  },
+  "dependencies": {
+    "hot-hook": "1.1.0"
+  }
+}
