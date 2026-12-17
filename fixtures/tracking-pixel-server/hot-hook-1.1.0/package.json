@@ -10,7 +10,7 @@
   "license": "MIT",
   "dependencies": {
     "hot-hook": "1.1.0",
-    "h3": "2.0.8",
-    "nanoid": "5.1.16"
+    "h3": "2.1.1",
+    "nanoid": "6.0.2"
   }
 }
