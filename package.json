@@ -12,7 +12,7 @@
     "test:conventions": "node --test scripts/check-conventions.test.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10"
+    "@biomejs/biome": "2.6.11"
   },
   "license": "MIT OR Apache-2.0"
 }
